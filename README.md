@@ -26,5 +26,3 @@ Các thư mục dùng chung chưa gán owner chỉ có `.gitkeep` để Git lưu
 - [AGENTS.md](AGENTS.md) và [Handbook V2](TEAM_AXIOM_AI_HUY_LEAD_V2.md)
 - [Glossary](GLOSSARY.md) · [Blueprint v0.7](docs/AXIOM_PROJECT_BLUEPRINT_v0.7.md) · [Decision log v0.8](docs/AXIOM_DECISIONS_v0.8.md)
 - [Taskboard P0/P1](docs/AXIOM_P0_P1_TASKBOARD_2026-11-23.md) · [Kickoff](docs/AXIOM_P0_KICKOFF_2026-11-23.md) · [Mentor packet nháp](docs/AXIOM_P0_MENTOR_PACKET_DRAFT_2026-11-23.md)
-
-Các tài liệu nguồn được giữ nguyên, bao gồm lịch 23–28/11 đã qua. Ngày 29/11 chưa có evidence tiến độ/capacity mới; mốc 03/12 cho baseline là đề xuất cần Huy chốt. Đăng ký theo thể lệ đến 01/12, checkpoint 07–10/12, thi 12–13/12; đối chiếu cập nhật BTC.
