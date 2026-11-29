@@ -28,3 +28,20 @@
 5. Next action, owner and acceptance criterion.
 
 If repository `STATUS.md`, `TASKS.md` or actual test results are absent, explicitly mark **CHƯA CÓ DỮ LIỆU**. Propose a draft; never pretend it is a finished task or mentor approval.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues for dinhhuy410/axiom-ai4industry-2026.
+See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the canonical Matt Pocock triage labels.
+See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context repository with root `GLOSSARY.md` and `docs/adr/`.
+See `docs/agents/domain.md`.
