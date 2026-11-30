@@ -18,7 +18,7 @@ Các thư mục dùng chung chưa gán owner chỉ có `.gitkeep` để Git lưu
 
 1. Xác nhận capacity, kỹ năng, tiến độ và deadline mới với Huy. Kịch bản cũ 20h/người P0+P1 chỉ để hoạch định, không phải giờ đã cam kết. Huy vẫn trực tiếp code/test (12/20h minh họa).
 2. Code theo branch của task, dùng fixture/stub để phát triển song song, mở PR; không push trực tiếp main theo quy ước đề xuất.
-3. Hai reviewer độc lập kiểm từng deliverable; owner sửa blocker. Cuối phase có 20 góp ý kỹ thuật giữa 5 người; cập nhật effort. Huy gửi packet thầy Kiên sau mỗi phase lớn; hiện PENDING theo tài liệu gần nhất, chưa xác minh phản hồi mới.
+3. Hai reviewer độc lập kiểm từng deliverable; owner sửa blocker. Cuối phase có 20 góp ý kỹ thuật giữa 5 người; cập nhật effort. Huy gửi packet thầy sau mỗi phase lớn; hiện PENDING theo tài liệu gần nhất, chưa xác minh phản hồi mới.
 4. Không commit secrets, model weights, private set, hay tài liệu chưa được phép phân phối. Chỉ dùng dữ liệu có nguồn và giấy phép hợp lệ.
 
 ## Tài liệu nền
