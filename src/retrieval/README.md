@@ -69,3 +69,52 @@ Kiểm thử: `python -m unittest discover -s tests -v`.
 - Vì thiếu T07, `from_json` chỉ đọc danh sách chunk fixture do caller chỉ định. Không có tự dò thư mục/index, ingest dữ liệu, hoặc xác nhận license. **Chưa tích hợp và chưa nghiệm thu trên Knowledge Base thật.**
 - Không có relevance labels đã review; Recall@k, MRR và accuracy: **N/A**.
 - T09 và Question/Evidence runtime contracts chưa được triển khai trong repo. Adapter dùng schema minh họa trong Blueprint, nên compatibility runtime vẫn cần kiểm tra khi các interface đó có thật.
+
+## T12 — Query variants và Evidence Context
+
+T12 bổ sung hai thành phần độc lập trong `src/retrieval/`:
+
+- `build_query_variants(question)` trong `query_variants.py` nhận Question dạng `Mapping` theo ví dụ Blueprint (`stem`, `options`) và trả mapping theo thứ tự cố định: `stem_only`, `stem_options`. `options` phải có đúng các key `A`, `B`, `C`, `D`, mỗi giá trị là chuỗi không rỗng; thứ tự insertion của mapping đầu vào không ảnh hưởng kết quả.
+- `build_evidence_context(evidence, *, token_budget, token_counter)` trong `context.py` nhận Evidence records dạng mapping. `token_counter` là dependency bắt buộc do caller inject. T12 không tự chọn hoặc giả định tokenizer của model.
+
+Ví dụ nối với T08:
+
+```python
+from src.retrieval.context import build_evidence_context
+from src.retrieval.evidence import BM25EvidenceRetriever
+from src.retrieval.query_variants import build_query_variants
+
+question = {"stem": "Question text", "options": {"A": "...", "B": "...", "C": "...", "D": "..."}}
+retriever = BM25EvidenceRetriever.from_json("local_chunks.json")
+records = []
+for variant, query in build_query_variants(question).items():
+    records.extend({**item, "query_variant": variant} for item in retriever.retrieve(query, top_k=5))
+context_result = build_evidence_context(
+    records,
+    token_budget=2048,
+    token_counter=model_token_counter,  # callback str -> int do caller cung cấp
+)
+```
+
+Context result gồm `context`, `selected_evidence`, `omitted_evidence` và `metadata`. Các chunk trùng theo `(source_id, chunk_id, text)` được gộp; trường `provenance` của chunk giữ nguyên tất cả Evidence input, bao gồm `source_span`, `query_variant`, `rank`, `raw_score` và các trường lineage khác.
+
+Thứ tự Evidence/context là: `stem_only`, `stem_options`, variant khác theo tên; trong mỗi variant rank tăng dần, sau đó `source_id`, `chunk_id`, `text` để phá hòa. Với chunk được dedupe qua nhiều variants, vị trí của nhóm được xác định theo provenance đứng trước nhất trong thứ tự này. Provenance trong nhóm cũng được sắp ổn định theo variant/rank/identity, sau đó theo các trường lineage đã chuẩn hóa; raw score chỉ dùng phá hòa trong cùng variant, rank, identity và retriever, không so giữa variants hoặc retrievers.
+
+Đầu vào phải là các Evidence phẳng. Nếu Evidence đã có key `provenance` (cấu trúc lồng hoặc kết quả context đã aggregate), builder từ chối bằng `ValueError`; không ghi đè hay tự đoán cách merge provenance lồng. Các trường lineage bổ sung phải có giá trị JSON-compatible để thứ tự provenance tái lập được. Chunk được thêm nguyên vẹn hoặc bị đưa vào `omitted_evidence` với `omission_reason=token_budget_exceeded`; nội dung không bị cắt âm thầm.
+
+`metadata.evidence_status` là `no_evidence` khi input rỗng và `unknown_quality` khi có Evidence. Không tự gán `weak_evidence` khi chưa có relevance labels đã review. Token count là số do injected counter trả về trên toàn bộ context đã render, kể cả metadata header.
+
+Unit tests dùng `test_whitespace_token_counter`, một stub đếm từ theo khoảng trắng để kiểm tra logic ngân sách; đây **không phải model tokenizer và không phải ước lượng token của model**. Khi tích hợp T09, caller phải inject tokenizer đúng model/cấu hình sử dụng.
+
+Chạy tests trên Windows:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+### Giới hạn tích hợp T12
+
+- T08/T09 chưa được xác nhận nghiệm thu. Ví dụ tích hợp trên chỉ chứng minh đường ghép bằng adapter/fixture hiện có, không chứng minh pipeline RAG thật hoặc model runtime.
+- Question/Evidence chỉ dựa trên ví dụ tạm trong Blueprint; T12 không sửa contract chung.
+- `stem_options` yêu cầu đủ A/B/C/D; nếu Question thiếu options hoặc sai kiểu, query builder báo `ValueError` thay vì âm thầm fallback.
+- Không có relevance labels; status chất lượng vẫn `unknown_quality`, và không báo Recall@k/MRR.
