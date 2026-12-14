@@ -12,6 +12,19 @@ TokenCounter = Callable[[str], int]
 _VARIANT_ORDER = {"stem_only": 0, "stem_options": 1}
 
 
+def _normalize_json_value(value: Any) -> Any:
+    """Copy Mapping/list metadata into JSON-native containers without loss."""
+    if isinstance(value, Mapping):
+        if any(not isinstance(key, str) for key in value):
+            raise ValueError("Evidence mapping keys must be strings")
+        return {key: _normalize_json_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_normalize_json_value(item) for item in value]
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return deepcopy(value)
+    raise ValueError("Evidence fields must contain JSON-compatible provenance values")
+
+
 def _validate_evidence(record: Any, index: int) -> dict:
     if not isinstance(record, Mapping):
         raise ValueError(f"evidence at index {index} must be a mapping")
@@ -27,8 +40,8 @@ def _validate_evidence(record: Any, index: int) -> dict:
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"evidence at index {index} field {field} must be a non-empty string")
     source_span = record.get("source_span")
-    if source_span is not None and not isinstance(source_span, Mapping):
-        raise ValueError(f"evidence at index {index} field source_span must be a mapping or null")
+    if source_span is not None and not isinstance(source_span, (Mapping, list)):
+        raise ValueError(f"evidence at index {index} field source_span must be a mapping, list, or null")
     if isinstance(record["rank"], bool) or not isinstance(record["rank"], int) or record["rank"] < 1:
         raise ValueError(f"evidence at index {index} field rank must be a positive integer")
     score = record["raw_score"]
@@ -38,10 +51,7 @@ def _validate_evidence(record: Any, index: int) -> dict:
         not isinstance(record["query_variant"], str) or not record["query_variant"].strip()
     ):
         raise ValueError(f"evidence at index {index} field query_variant must be a non-empty string when provided")
-    normalized = dict(record)
-    if isinstance(source_span, Mapping):
-        normalized["source_span"] = dict(source_span)
-    return deepcopy(normalized)
+    return _normalize_json_value(record)
 
 
 def _variant_key(record: Mapping) -> tuple[int, str]:
@@ -50,7 +60,7 @@ def _variant_key(record: Mapping) -> tuple[int, str]:
 
 
 def _canonical_record(record: Mapping, *, include_score: bool) -> str:
-    value = dict(record)
+    value = _normalize_json_value(record)
     if not include_score:
         value.pop("raw_score", None)
     if isinstance(value.get("source_span"), Mapping):
@@ -94,16 +104,56 @@ def _deduplicate(records: list[dict]) -> list[dict]:
     return [item[4] for item in deduplicated]
 
 
+def _expand_query_variant_lineage(record: Any, index: int) -> list[dict]:
+    """Expand the retrieval adapter's flat variant occurrences for context.
+
+    The adapter returns one unique chunk and stores duplicate variant hits in
+    ``query_variant_lineage``. Context provenance is a flat list, so validate
+    and promote those complete occurrences before the normal deduplication.
+    """
+    if not isinstance(record, Mapping) or "query_variant_lineage" not in record:
+        return [_validate_evidence(record, index)]
+
+    lineage = record["query_variant_lineage"]
+    if not isinstance(lineage, list) or not lineage:
+        raise ValueError(f"evidence at index {index} query_variant_lineage must be a non-empty list")
+
+    envelope = dict(record)
+    del envelope["query_variant_lineage"]
+    validated_envelope = _validate_evidence(envelope, index)
+    occurrences = []
+    for lineage_index, item in enumerate(lineage):
+        if isinstance(item, Mapping) and "query_variant_lineage" in item:
+            raise ValueError(
+                f"evidence at index {index} query_variant_lineage[{lineage_index}] must be flat"
+            )
+        occurrence = _validate_evidence(item, index)
+        identity = (occurrence["source_id"], occurrence["chunk_id"], occurrence["text"])
+        envelope_identity = (
+            validated_envelope["source_id"],
+            validated_envelope["chunk_id"],
+            validated_envelope["text"],
+        )
+        if identity != envelope_identity:
+            raise ValueError(
+                f"evidence at index {index} query_variant_lineage[{lineage_index}] has a different chunk identity"
+            )
+        occurrences.append(occurrence)
+
+    # The adapter's envelope normally mirrors the first occurrence. If callers
+    # added other envelope metadata, retain it as an additional provenance row.
+    if validated_envelope != occurrences[0]:
+        occurrences.insert(0, validated_envelope)
+    return occurrences
+
+
 def _render(records: list[dict]) -> str:
     blocks = []
     for record in records:
-        provenance = [
-            {key: item[key] for key in (
-                "source_id", "chunk_id", "source_span", "query_variant", "retriever", "rank", "raw_score",
-                "selected_reason",
-            ) if key in item}
-            for item in record["provenance"]
-        ]
+        # Carry the full JSON-compatible input record into the rendered header;
+        # projecting a fixed field list would silently drop source references or
+        # backend-specific lineage supplied by Candidate.
+        provenance = [deepcopy(item) for item in record["provenance"]]
         header = json.dumps(
             {"source_id": record["source_id"], "chunk_id": record["chunk_id"], "provenance": provenance},
             ensure_ascii=False,
@@ -131,7 +181,11 @@ def build_evidence_context(
     if not callable(token_counter):
         raise ValueError("token_counter must be callable")
 
-    records = [_validate_evidence(record, index) for index, record in enumerate(evidence)]
+    records = [
+        occurrence
+        for index, record in enumerate(evidence)
+        for occurrence in _expand_query_variant_lineage(record, index)
+    ]
     unique = _deduplicate(records)
 
     def count_tokens(text: str) -> int:

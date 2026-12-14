@@ -47,9 +47,9 @@ Nguồn: [Taskboard P0/P1](../../docs/AXIOM_P0_P1_TASKBOARD_2026-11-23.md), [Blu
 {"source_id": "...", "chunk_id": "...", "text": "...", "source_span": {"section": "..."}}
 ```
 
-`source_id`, `chunk_id`, `text` phải là chuỗi không rỗng; `source_span` là metadata tùy chọn được chuyển nguyên trạng, thiếu thì trả `null`. Metadata bắt buộc thiếu/sai sẽ bị từ chối bằng `ValueError`; adapter không tự tạo nguồn hoặc vị trí. Cặp `(source_id, chunk_id)` phải duy nhất để truy ngược không mơ hồ.
+`source_id`, `chunk_id`, `text` phải là chuỗi không rỗng; `source_span` là metadata tùy chọn dạng Mapping, list hoặc null, được chuyển nguyên trạng; thiếu thì trả `null`. Metadata bắt buộc thiếu/sai sẽ bị từ chối bằng `ValueError`; adapter không tự tạo nguồn hoặc vị trí. Cặp `(source_id, chunk_id)` phải duy nhất để truy ngược không mơ hồ.
 
-Kết quả `retrieve(query, top_k)` gồm `source_id`, `chunk_id`, `source_span`, `text`, `retriever="bm25"`, `rank`, `raw_score` và `selected_reason="ranked_top_k"`. `query_variant` được lược bỏ vì chưa có query-variant interface và đây là T12. Schema Blueprint còn tạm thời; cần đối chiếu lại với contract runtime thực tế khi contract được triển khai.
+Public interface là `retrieve(question, top_k)`, nhận nguyên Question mapping theo Contract v2. Kết quả gồm các trường T03 cùng `query_variant` chính thức (`stem_only` hoặc `stem_options`) và `search_query`. `top_k` là giới hạn tổng số Evidence duy nhất sau khi truy vấn cả hai variants; kết quả được lấy luân phiên theo rank (rank 1 của `stem_only`, rank 1 của `stem_options`, rank 2 của `stem_only`, ...). Identity dedup là `(source_id, chunk_id, text)`. Khi chunk xuất hiện trong cả hai variants, record đầu tiên làm đại diện và `query_variant_lineage` giữ đầy đủ các record truy xuất; không so raw score giữa variants. Tên trường này do adapter quản lý; Candidate trả sẵn trường trùng tên sẽ bị từ chối rõ ràng để tránh ghi đè dữ liệu.
 
 Ví dụ dùng fixture tổng hợp (không phải KB thật, không có tài liệu tải về):
 
@@ -57,7 +57,12 @@ Ví dụ dùng fixture tổng hợp (không phải KB thật, không có tài li
 from src.retrieval.evidence import BM25EvidenceRetriever
 
 retriever = BM25EvidenceRetriever.from_json("tests/fixtures/retrieval_evidence_chunks.json")
-evidence = retriever.retrieve("gateway ERR-1042", top_k=3)
+question = {
+    "id": "q1", "question_type": "single_choice",
+    "stem": "gateway ERR-1042", "options": {"A": "...", "B": "..."},
+    "attachments": [],
+}
+evidence = retriever.retrieve(question, top_k=3)
 ```
 
 Kiểm thử: `python -m unittest discover -s tests -v`.
@@ -74,7 +79,7 @@ Kiểm thử: `python -m unittest discover -s tests -v`.
 
 T12 bổ sung hai thành phần độc lập trong `src/retrieval/`:
 
-- `build_query_variants(question)` trong `query_variants.py` nhận Question dạng `Mapping` theo ví dụ Blueprint (`stem`, `options`) và trả mapping theo thứ tự cố định: `stem_only`, `stem_options`. `options` phải có đúng các key `A`, `B`, `C`, `D`, mỗi giá trị là chuỗi không rỗng; thứ tự insertion của mapping đầu vào không ảnh hưởng kết quả.
+- `build_query_variants(question)` trong `query_variants.py` nhận Question mapping theo Contract v2: `id`, `question_type`, `stem`, `options`, `attachments`. Chỉ chấp nhận `single_choice`, `multiple_choice`, `true_false`; không suy luận loại câu hỏi. Options phải là mapping không rỗng với string labels/string values. Nội dung option được xếp theo label ổn định, nhưng label và tiêu đề cấu trúc không đưa vào query vì chúng có thể tạo token phổ biến không liên quan (ví dụ label `A`). Nội dung stem/options được giữ nguyên; hai kết quả là `stem_only` và `stem_options`.
 - `build_evidence_context(evidence, *, token_budget, token_counter)` trong `context.py` nhận Evidence records dạng mapping. `token_counter` là dependency bắt buộc do caller inject. T12 không tự chọn hoặc giả định tokenizer của model.
 
 Ví dụ nối với T08:
@@ -82,13 +87,14 @@ Ví dụ nối với T08:
 ```python
 from src.retrieval.context import build_evidence_context
 from src.retrieval.evidence import BM25EvidenceRetriever
-from src.retrieval.query_variants import build_query_variants
 
-question = {"stem": "Question text", "options": {"A": "...", "B": "...", "C": "...", "D": "..."}}
+question = {
+    "id": "q1", "question_type": "single_choice",
+    "stem": "Question text", "options": {"A": "...", "B": "..."},
+    "attachments": [],
+}
 retriever = BM25EvidenceRetriever.from_json("local_chunks.json")
-records = []
-for variant, query in build_query_variants(question).items():
-    records.extend({**item, "query_variant": variant} for item in retriever.retrieve(query, top_k=5))
+records = retriever.retrieve(question, top_k=5)
 context_result = build_evidence_context(
     records,
     token_budget=2048,
@@ -96,7 +102,7 @@ context_result = build_evidence_context(
 )
 ```
 
-Context result gồm `context`, `selected_evidence`, `omitted_evidence` và `metadata`. Các chunk trùng theo `(source_id, chunk_id, text)` được gộp; trường `provenance` của chunk giữ nguyên tất cả Evidence input, bao gồm `source_span`, `query_variant`, `rank`, `raw_score` và các trường lineage khác.
+Context result gồm `context`, `selected_evidence`, `omitted_evidence` và `metadata`. Các chunk trùng theo `(source_id, chunk_id, text)` được gộp; trường `provenance` giữ nguyên toàn bộ các Evidence record đầu vào, bao gồm source spans dạng list/Mapping/null, source references và lineage fields. `query_variant_lineage` do adapter tạo được validate và bung thành các provenance records phẳng để cả hai variant có thể được đọc trực tiếp. Evidence bị bỏ do budget vẫn được trả trọn vẹn trong `omitted_evidence`.
 
 Thứ tự Evidence/context là: `stem_only`, `stem_options`, variant khác theo tên; trong mỗi variant rank tăng dần, sau đó `source_id`, `chunk_id`, `text` để phá hòa. Với chunk được dedupe qua nhiều variants, vị trí của nhóm được xác định theo provenance đứng trước nhất trong thứ tự này. Provenance trong nhóm cũng được sắp ổn định theo variant/rank/identity, sau đó theo các trường lineage đã chuẩn hóa; raw score chỉ dùng phá hòa trong cùng variant, rank, identity và retriever, không so giữa variants hoặc retrievers.
 
@@ -114,7 +120,7 @@ python -m unittest discover -s tests -v
 
 ### Giới hạn tích hợp T12
 
-- T08/T09 chưa được xác nhận nghiệm thu. Ví dụ tích hợp trên chỉ chứng minh đường ghép bằng adapter/fixture hiện có, không chứng minh pipeline RAG thật hoặc model runtime.
-- Question/Evidence chỉ dựa trên ví dụ tạm trong Blueprint; T12 không sửa contract chung.
-- `stem_options` yêu cầu đủ A/B/C/D; nếu Question thiếu options hoặc sai kiểu, query builder báo `ValueError` thay vì âm thầm fallback.
+- Candidate injection cho phép kiểm tra adapter độc lập bằng stub, còn fixture path dùng BM25 T03. Các test này chưa chứng minh tích hợp với Knowledge Base thật.
+- T08/T09 và Runtime v2 chưa được xác nhận nghiệm thu; cần kiểm tra API/error handling khi các module đó được ghép thực tế.
+- Question validation bám theo Contract v2 handoff hiện có; attachments không rỗng hiện bị từ chối vì retrieval attachment chưa được hỗ trợ.
 - Không có relevance labels; status chất lượng vẫn `unknown_quality`, và không báo Recall@k/MRR.

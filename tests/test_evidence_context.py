@@ -1,4 +1,5 @@
 import unittest
+from collections import UserDict
 from pathlib import Path
 
 from src.retrieval.context import build_evidence_context
@@ -52,6 +53,44 @@ class EvidenceContextTests(unittest.TestCase):
         self.assertIn("stem_options", result["context"])
         self.assertIn("stem_only", result["context"])
         self.assertEqual(result["metadata"]["evidence_status"], "unknown_quality")
+
+    def test_adapter_variant_lineage_becomes_flat_context_provenance(self):
+        first = evidence("shared", variant="stem_only", span=[{"page": 1}])
+        second = evidence("shared", variant="stem_options", rank=1, score=0.2, span=[{"page": 3}])
+        adapter_record = {**first, "query_variant_lineage": [first, second]}
+
+        result = self.build([adapter_record])
+
+        self.assertEqual(len(result["selected_evidence"]), 1)
+        provenance = result["selected_evidence"][0]["provenance"]
+        self.assertEqual([item["query_variant"] for item in provenance], ["stem_only", "stem_options"])
+        self.assertEqual([item["source_span"] for item in provenance], [[{"page": 1}], [{"page": 3}]])
+
+    def test_malformed_adapter_variant_lineage_is_rejected(self):
+        base = evidence("shared")
+        malformed = [
+            {**base, "query_variant_lineage": "not a list"},
+            {**base, "query_variant_lineage": [{**base, "chunk_id": "other"}]},
+            {**base, "query_variant_lineage": [{**base, "query_variant_lineage": [base]}]},
+        ]
+        for record in malformed:
+            with self.subTest(record=record), self.assertRaises(ValueError):
+                self.build([record])
+
+    def test_list_source_spans_and_nested_lineage_survive_selection_and_omission(self):
+        record = evidence("list-span", span=[{"page": 2, "offsets": [10, 17]}])
+        record["source_references"] = [{"document": "manual-7", "pages": [2, 3]}]
+        record["lineage"] = UserDict({"candidate": UserDict({"id": "cand-1", "signals": ["bm25", {"field": "text"}]})})
+
+        result = self.build([record], budget=0)
+
+        omitted = result["omitted_evidence"][0]
+        self.assertEqual(omitted["source_span"], record["source_span"])
+        self.assertEqual(omitted["source_references"], record["source_references"])
+        self.assertEqual(omitted["lineage"], record["lineage"])
+        selected = self.build([record])
+        for value in ("manual-7", "candidate", "cand-1", "offsets"):
+            self.assertIn(value, selected["context"])
 
     def test_evidence_order_uses_variant_then_rank_then_identity(self):
         records = [
@@ -179,19 +218,24 @@ class EvidenceContextTests(unittest.TestCase):
 
     def test_query_variants_flow_through_t08_and_context(self):
         question = {
+            "id": "q-flow",
+            "question_type": "single_choice",
             "stem": "How should the gateway fault be investigated?",
             "options": {"D": "replace it", "B": "check route", "A": "ignore it", "C": "restart PLC"},
+            "attachments": [],
         }
         variants = build_query_variants(question)
         retriever = BM25EvidenceRetriever.from_json(FIXTURE)
-        retrieved = []
-        for variant, query in variants.items():
-            retrieved.extend({**item, "query_variant": variant} for item in retriever.retrieve(query, top_k=2))
+        self.assertEqual(list(variants), ["stem_only", "stem_options"])
+        retrieved = retriever.retrieve(question, top_k=2)
 
         result = self.build(retrieved)
         self.assertTrue(result["selected_evidence"])
-        self.assertTrue(any(item.get("query_variant") == "stem_options"
-                            for item in result["selected_evidence"][0]["provenance"]))
+        self.assertTrue(any(
+            item.get("query_variant") == "stem_options"
+            for selected in result["selected_evidence"]
+            for item in selected["provenance"]
+        ))
         self.assertEqual(result["metadata"]["evidence_status"], "unknown_quality")
 
 
