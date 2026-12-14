@@ -1,7 +1,7 @@
 """Copy only the delivery inventory and verify runtime with old workspace access denied."""
 import argparse,json,os,shutil,subprocess,sys,time
 from pathlib import Path
-from handoff_audit import read,write,sha
+from kb_candidate.common import read,write,file_sha as sha
 
 PROBE=r'''
 import sys,os,json,socket
@@ -52,6 +52,11 @@ def run(repo,destination,python,output,package=None):
     if package:
         from handoff_transfer import unpack
         unpack(package,destination);copied=list(manifest['files'])
+        for base in ['src/data','tests/data']:
+            for source in (repo/base).rglob('*'):
+                if source.is_file() and source.suffix in {'.py','.json','.txt','.md'}:
+                    target=destination/source.relative_to(repo);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
+
     else:
         destination.mkdir(parents=True)
         for relative,checksum in manifest['files'].items():

@@ -1,5 +1,12 @@
 # Báo cáo final testing, cleanup và bàn giao Data/KB
 
+Thông tin tinh gọn mới nhất: đã archive 18 module nghiên cứu/one-off, bảo toàn
+325 tests và 53-query parity. ZIP hiện là data-only, code/tests dùng từ repository.
+SHA-256 mới: efb546515437f1b6509a1d072493cd3b2f04513d9560e04d12c5d74b0b34f5e0.
+Candidate manifest, canonical corpus/index/maps/provenance và các trạng thái chất
+lượng không đổi. Chưa commit/push bản tinh gọn. Nội dung lịch sử phía dưới được
+giữ nguyên; phương thức và checksum ZIP cũ được thay bởi thông tin trên.
+
 ## A. Tổng quan
 
 **PASS kỹ thuật**; phát triển cá nhân hoàn thành. Quality PARTIAL, selection PROVISIONAL; VALIDATED_CANDIDATE, authorization false, không RELEASED. Không phụ thuộc tiến độ các module khác.

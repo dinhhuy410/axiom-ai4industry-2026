@@ -1,7 +1,7 @@
 """Build or unpack one checksum-verified Data/KB delivery package."""
 import argparse,json,zipfile
 from pathlib import Path
-from handoff_audit import sha,read
+from kb_candidate.common import file_sha as sha,read
 
 def pack(root,manifest_path,output):
     manifest=read(manifest_path);manifest_name=manifest_path.resolve().relative_to(root.resolve()).as_posix();files=dict(manifest['files']);files[manifest_name]=sha(manifest_path)

@@ -4,7 +4,11 @@ from pathlib import Path
 from collections import Counter,defaultdict
 from datetime import datetime,timezone
 from ocr_pipeline.storage import read_json,sha
-from source_recovery_workbench import ROOT,WORK,save
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/source_recovery/recovery_run'
+def save(path,value):
+    with Path(path).open('x',encoding='utf-8') as stream:json.dump(value,stream,ensure_ascii=False,indent=2)
+
 
 def lines(path):return [json.loads(l) for l in Path(path).read_text(encoding='utf-8').splitlines()]
 

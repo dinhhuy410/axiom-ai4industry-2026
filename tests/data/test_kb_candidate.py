@@ -8,7 +8,7 @@ from kb_candidate.common import canonical,digest,length,write,file_sha,verify_fi
 from kb_candidate.chunking import initial_configs,pack,validate_chunks
 from kb_candidate.lexical import BM25,tokens
 from kb_candidate.loader import check_unit,_portable_payload
-from kb_candidate.dataset import check_split
+from kb_candidate.metrics import check_split
 from kb_candidate.metrics import measure_question,budget_context
 from kb_candidate.package import build,Candidate,context_links,offline_probe
 from ocr_pipeline.eligibility import VERSION
@@ -123,24 +123,24 @@ class PackageTests(unittest.TestCase):
 
 class CheckpointTests(unittest.TestCase):
     def test_valid_resume_without_rebuild(self):
-        from kb_candidate.experiments import trial
+        from kb_candidate.metrics import trial
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);u=unit(1,'alpha');q=question(['u1']);q['query']='alpha';identity={'code':'same'};a=trial(root,[u],[q],config(),identity)
-            with patch('kb_candidate.experiments.pack',side_effect=AssertionError('Must resume')):b=trial(root,[u],[q],config(),identity)
+            with patch('kb_candidate.metrics.pack',side_effect=AssertionError('Must resume')):b=trial(root,[u],[q],config(),identity)
             self.assertEqual(a,b)
     def test_stale_identity_rejected(self):
-        from kb_candidate.experiments import trial
+        from kb_candidate.metrics import trial
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);u=unit(1);q=question(['u1']);q['query']='Văn bản';trial(root,[u],[q],config(),{'code':'a'})
             with self.assertRaises(ValueError):trial(root,[u],[q],config(),{'code':'b'})
     def test_corrupt_checkpoint_artifact(self):
-        from kb_candidate.experiments import trial
+        from kb_candidate.metrics import trial
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);u=unit(1);q=question(['u1']);q['query']='Văn bản';trial(root,[u],[q],config(),{})
             path=next(root.rglob('metrics.json'));path.write_text('{}',encoding='utf-8')
             with self.assertRaises(ValueError):trial(root,[u],[q],config(),{})
     def test_partial_attempt_preserved(self):
-        from kb_candidate.experiments import trial
+        from kb_candidate.metrics import trial
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=root/'experiments'/('config_'+digest(config())[:16])/'attempt-0001';folder.mkdir(parents=True);write(folder/'incomplete.json',{'preserve':True});u=unit(1);q=question(['u1']);q['query']='Văn bản';trial(root,[u],[q],config(),{})
             self.assertTrue((folder/'incomplete.json').exists());self.assertTrue((folder.parent/'attempt-0002'/'checkpoint.json').exists())

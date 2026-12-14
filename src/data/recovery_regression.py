@@ -16,4 +16,26 @@ def run(output,config):
     receipt={'PASS':len(receipts)==len(groups) and all(g['actual']==g['expected'] and g['exit_code']==0 for g in receipts),'groups':receipts,'checks':sum(g['actual'] for g in receipts),'existing_expected':207,'new_expected':43}
     (output/'receipt.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
     if not receipt['PASS']:raise ValueError('Regression failed; inspect retained logs')
-if __name__=='__main__':run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())
+
+import time
+from kb_candidate.common import read,write,file_sha
+def run_product_tests(args):
+    env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PYTHONIOENCODING='utf-8');start=time.perf_counter()
+    if not env.get('AXIOM_RESOURCE_ROOT') or not env.get('AXIOM_OCR_PYTHON'):raise ValueError('Set AXIOM_RESOURCE_ROOT and AXIOM_OCR_PYTHON for full OCR regression; load/search do not need them')
+    output=args.work/'regression_verified'
+    if output.exists():raise FileExistsError('Preserve existing regression run')
+    legacy=subprocess.run([sys.executable,'-B',str(args.repo/'src/data/recovery_regression.py'),str(output),str(args.repo/'src/data/config/ocr.json')],cwd=args.repo,env=env,text=True,encoding='utf-8',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    if legacy.returncode:
+        print(legacy.stdout[-2400:]);return legacy.returncode
+    result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s','tests/data','-p','test_kb_candidate.py'],cwd=args.repo,env=env,text=True,encoding='utf-8',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    import re
+    count=re.search(r'Ran (\d+) tests?',result.stdout);target=args.work/'verified_test_results.json';historical=read(output/'receipt.json')
+    if target.exists():raise FileExistsError('Preserve existing test receipt; use a new work root for changed code')
+    write(target,{'PASS':result.returncode==0 and historical['PASS'],'tests':historical['checks']+int(count[1]) if count else None,'existing_regression':historical['checks'],'new_tests':int(count[1]) if count else None,'returncode':result.returncode,'seconds':time.perf_counter()-start,'output':legacy.stdout+result.stdout,'test_implementation_sha256':file_sha(Path(args.repo)/'tests/data/test_kb_candidate.py'),'initial_discovery_failure':'Baseline-only discovery cannot run specialist cv2 tests; original environment-aware regression runner used without changing dependencies'})
+    print(result.stdout[-2400:]);return result.returncode
+
+if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='--product':
+        from types import SimpleNamespace
+        sys.exit(run_product_tests(SimpleNamespace(repo=Path(__file__).resolve().parents[2],work=Path(sys.argv[2]).resolve())))
+    run(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())
