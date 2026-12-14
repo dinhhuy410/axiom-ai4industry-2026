@@ -1,15 +1,37 @@
 # Evaluation & Benchmark — Tùng
 
 **Người phụ trách:** Tùng  
-**Task:** AX-P0-05, AX-P1-05  
-**Trạng thái:** BACKLOG_PENDING_CAPACITY — ownership theo Q3; chưa xác nhận capacity, tiến độ hoặc nghiệm thu.  
-**Branch đề xuất:** `feat/evaluation-harness`
+**Task:** AX-P0-05, AX-P1-05, R1-05  
+**Trạng thái:** IN_REVIEW — P0 + nâng cấp Contract v2 & Timed Match Simulator (29 unit test PASS); chờ review Huy/Bình. Chưa chạy với model thật/offline rút mạng thật.  
+**Branch:** `feat/evaluation-harness`
+
+## Cách dùng (chạy từ thư mục gốc repo, chỉ cần Python ≥3.10, không thư viện ngoài)
+
+```bash
+Q=data/fixtures/eval/sample_questions.jsonl; L=data/fixtures/eval/sample_labels.jsonl
+python -m src.evaluation validate -q $Q -l $L                           # kiểm bộ câu hỏi + nhãn
+python -m src.evaluation run -q $Q -l $L -r src.evaluation.mock_runner:answer --name mock
+python -m src.evaluation run -q $Q -l $L -r <module_runtime>:<hàm> [--mode batch] --timeout 30 --config cfg.json
+python -m src.evaluation score -q $Q -l $L -p predictions.jsonl          # chấm output có sẵn
+python -m src.evaluation check -q $Q -s submission.csv                   # kiểm file nộp (id,answer)
+python -m src.evaluation analyze --run benchmarks/local/runs/<run>       # phân tích câu sai -> errors.md
+python -m src.evaluation compare --baseline <run_A> --candidate <run_B>  # paired + McNemar
+python -m src.evaluation permute -q $Q -l $L -r <module>:<hàm>           # hoán vị A/B/C/D
+python -m src.evaluation dedup -q $Q --against public.jsonl              # câu gần trùng
+python -m src.evaluation split -q $Q --out-dir benchmarks/local/split    # dev/holdout theo nhóm
+python -m src.evaluation simulate -q data/fixtures/eval/sample_questions_v2.jsonl -l data/fixtures/eval/sample_labels_v2.jsonl -r src.evaluation.mock_runner:answer_v2 --hard-cap 90
+python -m unittest discover -s tests -t .                                # 29 unit test (20 v1 + 9 v2/simulator)
+```
+
+Runner hỗ trợ cả **Contract v1** (`{"id","choice","status",...}`) và **Contract v2** (`{"id","choices":[...],"status",...}` cho `single_choice`, `multiple_choice`, `true_false`); `--mode batch` cho `fn(list) -> list`. Harness bỏ trường `answer/answers/explanation` trước khi đưa câu cho runner, bật **offline guard** (chặn kết nối ngoài loopback; tắt bằng `--allow-network`). Để phân tích phân biệt được retrieval miss và lỗi suy luận, runner nên ghi `diagnostics.evidence = [{"source_id"|"chunk_id": ...}]` và nhãn có `source_id`. Gate CI: `--min-accuracy 0.7 --max-p95 5`.
+
+Mỗi run lưu ở `benchmarks/local/runs/<thời_điểm>_<tên>/` (gitignored): `meta.json` (commit, sha256 dữ liệu, config, phần cứng, cold-start, vi phạm offline), `predictions.jsonl`, `metrics.json`, `per_question.csv`, `report.md`, `errors.md/csv/json`.
 
 ## Mục tiêu P0 — skeleton kiểm chứng được
 
-- [ ] Viết mock harness, kiểm format/ID, ghi latency và lỗi.
-- [ ] Labels tùy chọn; accuracy=N/A nếu thiếu ground truth được kiểm chứng.
-- [ ] Test đếm lỗi/timeout và dữ liệu mock.
+- [x] Viết mock harness, kiểm format/ID, ghi latency và lỗi.
+- [x] Labels tùy chọn; accuracy=N/A nếu thiếu ground truth được kiểm chứng.
+- [x] Test đếm lỗi/timeout và dữ liệu mock.
 
 ## Mục tiêu P1 — module thật trong RAG offline
 

@@ -1,0 +1,34 @@
+{"id": "axq001", "answer": "B", "status": "DRAFT", "ref": "APIPA 169.254.0.0/16 (RFC 3927)", "explanation": "169.254.x.x là địa chỉ tự cấp (APIPA) khi không liên lạc được DHCP server."}
+{"id": "axq002", "answer": "C", "status": "DRAFT", "ref": "Kiến thức nền DNS", "explanation": "Ping IP thành công nghĩa là kết nối tầng mạng ổn; chỉ phân giải tên thất bại nên lỗi ở DNS."}
+{"id": "axq003", "answer": "A", "status": "DRAFT", "ref": "Chia subnet IPv4", "explanation": "/26 có 64 địa chỉ, trừ network và broadcast còn 62 host."}
+{"id": "axq004", "answer": "D", "status": "DRAFT", "ref": "IEEE 802.1D STP", "explanation": "Vòng lặp Layer 2 không có STP gây broadcast storm."}
+{"id": "axq005", "answer": "B", "status": "DRAFT", "ref": "Inter-VLAN routing", "explanation": "VLAN khác nhau là các broadcast domain khác nhau, cần thiết bị Layer 3 để định tuyến."}
+{"id": "axq006", "answer": "A", "status": "DRAFT", "ref": "Lệnh Windows", "explanation": "arp -a hiển thị ARP cache."}
+{"id": "axq007", "answer": "C", "status": "DRAFT", "ref": "TIA/EIA-568, Ethernet cáp xoắn đôi 100 m", "explanation": "Ethernet cáp đồng giới hạn 100 m mỗi đoạn."}
+{"id": "axq008", "answer": "D", "status": "DRAFT", "ref": "IANA well-known ports", "explanation": "HTTPS mặc định TCP 443."}
+{"id": "axq009", "answer": "B", "status": "DRAFT", "ref": "Duplex mismatch", "explanation": "Duplex mismatch gây late collisions; cấu hình hai đầu đồng nhất."}
+{"id": "axq010", "answer": "B", "status": "DRAFT", "ref": "RFC 1918", "explanation": "Dải private 172.16.0.0/12 gồm 172.16.0.0–172.31.255.255."}
+{"id": "axq011", "answer": "A", "status": "DRAFT", "ref": "POST beep codes", "explanation": "Lỗi xuất hiện ngay sau khi thay RAM, tiếng bíp POST thường báo lỗi bộ nhớ."}
+{"id": "axq012", "answer": "C", "status": "DRAFT", "ref": "SMART attribute 05", "explanation": "Reallocated sectors tăng nhanh là dấu hiệu ổ sắp hỏng."}
+{"id": "axq013", "answer": "D", "status": "DRAFT", "ref": "Bảo vệ quá nhiệt CPU", "explanation": "Quá nhiệt kích hoạt cơ chế tự tắt bảo vệ; kiểm tra tản nhiệt."}
+{"id": "axq014", "answer": "A", "status": "DRAFT", "ref": "Windows troubleshooting", "explanation": "Safe Mode nạp driver tối thiểu, cho phép gỡ driver gây lỗi."}
+{"id": "axq015", "answer": "C", "status": "DRAFT", "ref": "Phân loại UPS (IEC 62040-3)", "explanation": "UPS online double conversion luôn cấp qua inverter, không có thời gian chuyển mạch."}
+{"id": "axq016", "answer": "D", "status": "DRAFT", "ref": "PLC scan cycle", "explanation": "Đọc input vào bảng ảnh, thực thi chương trình, ghi output."}
+{"id": "axq017", "answer": "A", "status": "DRAFT", "ref": "Tín hiệu 4–20 mA live zero", "explanation": "Giá trị nhỏ nhất hợp lệ là 4 mA; 0 mA báo đứt dây/hở mạch."}
+{"id": "axq018", "answer": "C", "status": "DRAFT", "ref": "Modbus Messaging on TCP/IP Implementation Guide", "explanation": "Modbus TCP dùng cổng 502."}
+{"id": "axq019", "answer": "B", "status": "DRAFT", "ref": "Modbus Application Protocol Specification", "explanation": "FC03 = Read Holding Registers."}
+{"id": "axq020", "answer": "D", "status": "DRAFT", "ref": "TIA/EIA-485", "explanation": "Đường dài thiếu điện trở đầu cuối gây phản xạ tín hiệu."}
+{"id": "axq021", "answer": "A", "status": "DRAFT", "ref": "PLC watchdog / scan time", "explanation": "Vòng lặp dài làm scan time vượt ngưỡng watchdog."}
+{"id": "axq022", "answer": "C", "status": "DRAFT", "ref": "SCADA data quality", "explanation": "PLC vẫn chạy nhưng HMI mất cập nhật → lỗi kênh truyền thông."}
+{"id": "axq023", "answer": "B", "status": "DRAFT", "ref": "Nguyên tắc fail-safe (ISO 13850)", "explanation": "Tiếp điểm NC: đứt dây cũng tạo tín hiệu dừng."}
+{"id": "axq024", "answer": "D", "status": "DRAFT", "ref": "Purdue Enterprise Reference Architecture", "explanation": "Level 1 = điều khiển cơ bản (PLC, RTU)."}
+{"id": "axq025", "answer": "A", "status": "DRAFT", "ref": "ISA/IEC 62443", "explanation": "IEC 62443 là bộ tiêu chuẩn an ninh mạng cho IACS."}
+{"id": "axq026", "answer": "C", "status": "DRAFT", "ref": "IEC 62443 zones & conduits", "explanation": "Cần loại bỏ mật khẩu mặc định và cô lập OT khỏi IT."}
+{"id": "axq027", "answer": "B", "status": "DRAFT", "ref": "Modbus TCP security", "explanation": "Modbus TCP nguyên bản không xác thực, không mã hóa."}
+{"id": "axq028", "answer": "D", "status": "DRAFT", "ref": "Quản lý bản vá OT", "explanation": "Vá có kiểm thử, rollback, trong khung bảo trì."}
+{"id": "axq029", "answer": "A", "status": "DRAFT", "ref": "Interface flapping", "explanation": "Link up/down liên tục thường do lỗi tầng vật lý."}
+{"id": "axq030", "answer": "C", "status": "DRAFT", "ref": "Cấu hình IPv4", "explanation": "Gateway phải cùng subnet; 192.168.2.1 không thuộc 192.168.1.0/24."}
+{"id": "axq031", "answer": "B", "status": "DRAFT", "ref": "DHCP lease pool", "explanation": "no free leases = pool đã cấp hết địa chỉ."}
+{"id": "axq032", "answer": "D", "status": "DRAFT", "ref": "ICMP Destination Unreachable", "explanation": "Thông báo do gateway gửi về: gateway không chuyển được gói tới đích."}
+{"id": "axq033", "answer": "B", "status": "DRAFT", "ref": "Modbus Application Protocol, đánh số Modicon", "explanation": "4xxxx là ký hiệu; địa chỉ trong khung bắt đầu từ 0, nên 40001 -> 0."}
+{"id": "axq034", "answer": "D", "status": "DRAFT", "ref": "Cisco IOS command reference", "explanation": "show interfaces hiển thị bộ đếm lỗi của cổng."}
