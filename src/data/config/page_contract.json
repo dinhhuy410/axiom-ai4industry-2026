@@ -1,0 +1,43 @@
+{
+  "input_required": [
+    "document_id",
+    "source_pdf",
+    "source_hash",
+    "page_number",
+    "source_image",
+    "source_image_sha256",
+    "width",
+    "height",
+    "dpi",
+    "config_hash"
+  ],
+  "config_reference": "config_hash resolves to the immutable run resolved_config.json; model references and hashes are pinned there",
+  "output_entry": "completion.json; file/hash map links page_input, raw OCR, automatic snapshots, components, queues, timings and exports",
+  "source_coordinate_space": "source_300dpi_pixels_xyxy",
+  "native_words": "Stable source/page/native_index IDs; original text retained",
+  "component_states": [
+    "SUCCESS",
+    "EMPTY",
+    "NOT_DETECTED",
+    "FAILED",
+    "UNRESOLVED",
+    "NOT_APPLICABLE"
+  ],
+  "page_states": [
+    "COMPLETE",
+    "COMPLETE_WITH_UNRESOLVED",
+    "PARTIAL",
+    "FAILED"
+  ],
+  "error_levels": [
+    "component",
+    "page",
+    "document"
+  ],
+  "resume": "Verify complete mandatory artifacts, hashes, source image and config/code identity; append a new attempt for malformed/incomplete checkpoints",
+  "table_lists": true,
+  "formula_lists": true,
+  "figure_lists": true,
+  "empty_lists_supported": true,
+  "annotation_fields_in_extraction": false
+}

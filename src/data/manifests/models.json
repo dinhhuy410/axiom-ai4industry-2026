@@ -1,0 +1,52 @@
+{
+  "models": {
+    "latin_PP-OCRv5_mobile_rec": {
+      "directory": "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/latin_PP-OCRv5_mobile_rec",
+      "files": {
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/latin_PP-OCRv5_mobile_rec/inference.json": "820b2ee8e5072de5156c3d55124c2b03c82ef278d59f453f857c0789bacb4da1",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/latin_PP-OCRv5_mobile_rec/inference.pdiparams": "53cdc8b481a7394bb108f96d0fb3432b0a8f392e22c7d18f06dbb2d42b8b25f9",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/latin_PP-OCRv5_mobile_rec/inference.yml": "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/latin_PP-OCRv5_mobile_rec/source_model_card.md": "897e932f55386124163c5d051ee42a7481fad52ea447c9e3b009d22e5424bada"
+      }
+    },
+    "PP-DocLayout-S": {
+      "directory": "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-DocLayout-S",
+      "files": {
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-DocLayout-S/inference.json": "ac09e931895d4c442e5379ab3b7e9b583baf288e816ab7675ca519da9eb2a9d7",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-DocLayout-S/inference.pdiparams": "491c3382d84ca04d2033afbee0c105942ed82fea392bb4a19170646adebe088a",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-DocLayout-S/inference.yml": "6f690098c438214c67822239a568f0bc2bbe97a8f02fba93e492d4f2c47523c3",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-DocLayout-S/source_model_card.md": "d8d4f20e0d2c2e091f87adbf62b99ccbcd5230ef2239ee09dfc3056b0e0999f2"
+      }
+    },
+    "SLANet_plus": {
+      "directory": "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/SLANet_plus",
+      "files": {
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/SLANet_plus/inference.json": "aba91cd956f4a1648b0f89df94c3cf8acaa066b47e2b689d109843b40d8545a2",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/SLANet_plus/inference.pdiparams": "012986b0e2bfe90410618bfb4b7cf4fcb6c978caefd84c63c2934f8387b09ab8",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/SLANet_plus/inference.yml": "8a6372d3269a6f112fe13a2da7952a84da6e112c10a3146cbb43de5bd01d19fa",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/SLANet_plus/source_model_card.md": "a58bdd49c26b01af9d81c5d90684e2f303a4ebe26327d73f49a1ac1e64c80c63"
+      }
+    },
+    "PP-FormulaNet-S": {
+      "directory": "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-FormulaNet-S",
+      "files": {
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-FormulaNet-S/inference.json": "2c8fc31a94d461a7325fe06e8cbaa5db6c5658c490f74d3d6116defe8c859d6f",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-FormulaNet-S/inference.pdiparams": "b6392296d16e2a9f414c0a751d7ccbd1bd9d8272b68aab72df1d3875f35a7489",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-FormulaNet-S/inference.yml": "08b21c2d255041008266b8fb947758e9731eafff191568af21da5a4b9c9dd5a0",
+        "${AXIOM_RESOURCE_ROOT}/paddleocr_baseline/models/PP-FormulaNet-S/source_model_card.md": "e8d1abde69bf5f5f9b9ddfd3a913893846b5c24bff8e9028f3f8a82944ec48fc"
+      }
+    }
+  },
+  "traineddata": {
+    "${AXIOM_RESOURCE_ROOT}/text_ocr_optimization/models/tessdata_best/eng.traineddata": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+    "${AXIOM_RESOURCE_ROOT}/text_ocr_optimization/models/tessdata_best/vie.traineddata": "b6b49293d95d0b6dbd8780174627e82c75be957b6f4ed9862155540d6b00bb45"
+  },
+  "engine_sha256": "c66f0f12ed76f6aa455dac97684bbc86756d6a732380bee09122454cfda3f420",
+  "provenance": {
+    "source": "Existing verified local model and language-data inventory",
+    "candidate_manifest_sha256": "cd4e4f713d7847e02cd654d3c58eaf75f81e5f75e22de5de2b79ef3d31b4f8d9",
+    "model_card_license": "apache-2.0 as declared by stored upstream cards",
+    "tesseract_and_tessdata_license": "Apache-2.0; bundled DLL notices require separate review",
+    "redistribution_review_complete": false
+  }
+}

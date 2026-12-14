@@ -1,0 +1,2 @@
+# Load/search the prebuilt Knowledge Base: Python >=3.12 standard library only.
+# No third-party packages, OCR engine or model weights are required.
