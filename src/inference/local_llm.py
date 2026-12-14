@@ -1,4 +1,4 @@
-"""Offline local LLM answerer for AXIOM AI4Industry 2026 (T09)."""
+"""Offline local LLM loader and manifest validator for AXIOM AI4Industry 2026 (T09)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,12 @@ VALID_CHOICES = ("A", "B", "C", "D")
 MAX_PIPELINE_PARAMETERS = 7_000_000_000
 DEFAULT_MANIFEST_PATH = Path("models/manifest.json")
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+_EXACT_CHOICE_RE = re.compile(r"^\s*\(?([ABCD])\)?[\.\):]?\s*$", re.IGNORECASE)
+_PREFIXED_CHOICE_RE = re.compile(
+    r"^\s*(?:đáp\s*án|dap\s*an|choice|answer)\s*[:\-]?\s*\(?([ABCD])\)?[\.\):]?\s*$",
+    re.IGNORECASE,
+)
 
 SYSTEM_PROMPT = (
     "Bạn là hệ thống trả lời câu hỏi trắc nghiệm kỹ thuật công nghiệp. "
@@ -44,7 +50,7 @@ def load_manifest(manifest_path: str | Path = DEFAULT_MANIFEST_PATH) -> dict[str
         raise RuntimeError(f"Active model '{active_id}' not found in manifest.")
 
     params = entry.get("original_parameters")
-    if not isinstance(params, int) or params <= 0 or params > MAX_PIPELINE_PARAMETERS:
+    if not isinstance(params, int) or isinstance(params, bool) or params <= 0 or params > MAX_PIPELINE_PARAMETERS:
         raise RuntimeError(
             f"Invalid parameter count {params!r}: must be between 1 and {MAX_PIPELINE_PARAMETERS}."
         )
@@ -56,7 +62,7 @@ def load_manifest(manifest_path: str | Path = DEFAULT_MANIFEST_PATH) -> dict[str
     if not isinstance(sha256, str) or not _SHA256_RE.match(sha256):
         raise RuntimeError("Model manifest must contain a valid 64-character hex 'sha256'.")
 
-    if not entry.get("local_path"):
+    if not isinstance(entry.get("local_path"), str) or not entry["local_path"].strip():
         raise RuntimeError("Model manifest entry is missing 'local_path'.")
 
     return entry
@@ -78,7 +84,11 @@ def verify_local_artifact(
     verify_checksum: bool = False,
 ) -> Path:
     """Ensure the local model file exists (and optionally matches manifest SHA-256)."""
-    local_path = Path(str(model_entry["local_path"]))
+    raw_local_path = model_entry.get("local_path")
+    if not isinstance(raw_local_path, str) or not raw_local_path.strip():
+        raise RuntimeError("Model manifest entry has invalid 'local_path'.")
+
+    local_path = Path(raw_local_path)
     if not local_path.is_absolute() and base_dir is not None:
         local_path = Path(base_dir) / local_path
 
@@ -99,7 +109,7 @@ def verify_local_artifact(
     return local_path
 
 
-def _get_field(obj: Any, *names: str, default: Any = "") -> Any:
+def _get_field(obj: Any, *names: str, default: Any = None) -> Any:
     for name in names:
         if isinstance(obj, Mapping) and name in obj:
             return obj[name]
@@ -109,38 +119,61 @@ def _get_field(obj: Any, *names: str, default: Any = "") -> Any:
 
 
 def parse_mcq_choice(raw_text: str) -> str:
-    """Extract a single A/B/C/D label from raw LLM output, or return 'INVALID'."""
-    cleaned = (raw_text or "").strip().upper()
-    if cleaned in VALID_CHOICES:
-        return cleaned
-    match = re.search(r"\b([ABCD])\b", cleaned)
-    return match.group(1) if match else "INVALID"
+    """Strictly extract a single A/B/C/D label; reject ambiguous outputs like 'A or B'."""
+    if not isinstance(raw_text, str):
+        return "INVALID"
+    cleaned = raw_text.strip()
+    if not cleaned:
+        return "INVALID"
+    for pattern in (_EXACT_CHOICE_RE, _PREFIXED_CHOICE_RE):
+        match = pattern.match(cleaned)
+        if match:
+            choice = match.group(1).upper()
+            if choice in VALID_CHOICES:
+                return choice
+    return "INVALID"
 
 
 def build_mcq_messages(
     question: Any,
     evidence: Sequence[Any],
 ) -> tuple[list[dict[str, str]], list[str]]:
-    """Build chat messages and extract evidence IDs for an MCQ prompt."""
-    q_text = str(_get_field(question, "text", "question", "prompt", default="")).strip()
+    """Build chat messages reading 'stem' per contract and validating evidence strictly."""
+    raw_stem = _get_field(question, "stem", "text", "question", "prompt", default=None)
+    q_text = raw_stem.strip() if isinstance(raw_stem, str) else ""
     options = _get_field(question, "options", "choices", default={})
 
     if isinstance(options, Mapping):
-        opts_lines = [f"{k}. {v}" for k, v in options.items()]
+        opts_lines = [
+            f"{k}. {v.strip()}"
+            for k, v in options.items()
+            if isinstance(k, str) and isinstance(v, str)
+        ]
     elif isinstance(options, Sequence) and not isinstance(options, (str, bytes)):
-        opts_lines = [f"{VALID_CHOICES[i]}. {opt}" for i, opt in enumerate(options[:4])]
+        opts_lines = [
+            f"{VALID_CHOICES[i]}. {opt.strip()}"
+            for i, opt in enumerate(options[:4])
+            if isinstance(opt, str)
+        ]
     else:
         opts_lines = []
 
     evidence_ids: list[str] = []
     ev_lines: list[str] = []
-    for idx, item in enumerate(evidence or (), start=1):
-        ev_id = str(_get_field(item, "id", "evidence_id", "chunk_id", default=f"ev-{idx}"))
-        ev_text = str(_get_field(item, "text", "content", "snippet", default=str(item))).strip()
+    for item in evidence or ():
+        if item is None or not isinstance(item, Mapping):
+            continue
+        raw_id = _get_field(item, "chunk_id", "id", "evidence_id", default=None)
+        raw_text = _get_field(item, "text", "content", "snippet", default=None)
+        if not isinstance(raw_id, str) or not raw_id.strip():
+            continue
+        if not isinstance(raw_text, str) or not raw_text.strip():
+            continue
+        ev_id = raw_id.strip()
         evidence_ids.append(ev_id)
-        ev_lines.append(f"[{ev_id}] {ev_text}")
+        ev_lines.append(f"[{ev_id}] {raw_text.strip()}")
 
-    evidence_block = "\n".join(ev_lines) if ev_lines else "(Không có bằng chứng)"
+    evidence_block = "\n".join(ev_lines)
     options_block = "\n".join(opts_lines)
 
     messages = [
@@ -158,7 +191,7 @@ def build_mcq_messages(
 
 
 class LocalLLMAnswerer:
-    """Stateful local GGUF answerer following AXIOM V1 inference contract."""
+    """Stateful local GGUF loader & answerer."""
 
     def __init__(
         self,
@@ -212,9 +245,19 @@ class LocalLLMAnswerer:
 
     def answer(self, question: Any, evidence: Sequence[Any]) -> tuple[str, dict[str, Any]]:
         """Answer a single MCQ using only local inference (zero cloud API)."""
-        llm = self.load()
         messages, evidence_ids = build_mcq_messages(question, evidence)
+        if not evidence_ids:
+            return "INVALID", {
+                "mode": "local_llm",
+                "model_id": self.model_entry["id"],
+                "backend": self.model_entry["backend"],
+                "offline_only": True,
+                "evidence_ids": [],
+                "raw_output": "",
+                "latency_ms": 0.0,
+            }
 
+        llm = self.load()
         t0 = time.perf_counter()
         try:
             resp = llm.create_chat_completion(
@@ -243,7 +286,7 @@ class LocalLLMAnswerer:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate local LLM manifest (T09).")
+    parser = argparse.ArgumentParser(description="Validate local LLM manifest.")
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST_PATH))
     parser.add_argument("--verify-file", action="store_true", help="Also verify local GGUF + SHA-256.")
     args = parser.parse_args()

@@ -120,7 +120,7 @@ class TestLocalLLM(unittest.TestCase):
     def test_backend_error_raises_runtime_error(self) -> None:
         answerer = LocalLLMAnswerer(DEFAULT_MANIFEST_PATH, llm_client=_FakeLocalLLM(ValueError("boom")))
         with self.assertRaises(RuntimeError):
-            answerer({"text": "Test?", "options": {"A": "1"}}, [])
+            answerer({"stem": "Test?", "options": {"A": "1"}}, [{"chunk_id": "ev-1", "text": "fact"}])
 
     def test_parse_mcq_choice_variants(self) -> None:
         self.assertEqual(parse_mcq_choice("A"), "A")
