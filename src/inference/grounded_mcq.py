@@ -330,7 +330,7 @@ class GroundedMCQAnswerer:
         max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
         retry_reserve_tokens: int = DEFAULT_RETRY_RESERVE_TOKENS,
         deadline_s: float | None = 90.0,
-        verify_checksum: bool = False,
+        verify_checksum: bool = True,
         llm_client: Any = None,
     ) -> None:
         if allow_llm_prior_fallback:

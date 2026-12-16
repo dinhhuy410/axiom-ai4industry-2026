@@ -81,7 +81,7 @@ def verify_local_artifact(
     model_entry: Mapping[str, Any],
     *,
     base_dir: str | Path | None = None,
-    verify_checksum: bool = False,
+    verify_checksum: bool = True,
 ) -> Path:
     """Ensure the local model file exists (and optionally matches manifest SHA-256)."""
     raw_local_path = model_entry.get("local_path")
