@@ -24,6 +24,16 @@ python -m uvicorn src.core.web:app --host 127.0.0.1 --port 8000 --workers 1
 
 Stage verifies frozen OCR hashes, unpacks existing private KB handoff into temporary directory, verifies Candidate index/manifest, copies only selected candidate and GGUF, verifies copied hashes. It does not establish corpus distribution permission. Runtime staging remains ignored by Git. Retain evaluation labels outside runtime. No automatic backup model switching.
 
+### Evaluation with the warm web service (not included in Docker image)
+
+From a separate evaluation directory/environment with the repository available, use Tùng's harness and the loopback-only adapter:
+
+```powershell
+python -m src.evaluation run -q "UNLABELLED_DEV.jsonl" -l "EVAL_ONLY_LABELS.jsonl" -r src.evaluation.live_runner:answer_v2 --timeout 65 --name emergency-web
+```
+
+Use the original and permuted public dev sets separately; do not confuse synthetic repository fixtures with BTC Sample. True/false clipboard has no labels, so semantic mapping is tested rather than model label-order permutation; direct Contract v2 CLI is required for that ablation. No label data is transmitted to the server. Record actual server/client timing. The harness timeout is not a replacement for Supervisor cancellation.
+
 ## 3. Build internally, then verify before distribution
 
 Prepare wheelhouse under deployment/wheels for Linux target (not Windows wheels), containing compatible llama-cpp-python wheel, FastAPI/uvicorn and all transitive deps. Use separately tested target CPU/GPU backend, exact version; do not assume Windows backend compatibility. Stage original package licenses as appropriate. Pre-pull Python 3.12 base by its verified digest, record architecture. Run:
