@@ -33,7 +33,7 @@ class TestLocalLLM(unittest.TestCase):
     def test_repo_manifest_is_valid_and_under_7b(self) -> None:
         entry = load_manifest(DEFAULT_MANIFEST_PATH)
         self.assertEqual(entry["id"], "qwen2.5-3b-instruct-q4_k_m")
-        self.assertEqual(entry["license"], "Apache-2.0")
+        self.assertEqual(entry["license"], "qwen-research")
         self.assertTrue(entry["offline_only"])
         self.assertLessEqual(entry["original_parameters"], 7_000_000_000)
         self.assertEqual(
