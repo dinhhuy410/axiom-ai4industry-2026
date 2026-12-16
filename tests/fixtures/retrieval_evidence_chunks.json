@@ -1,0 +1,19 @@
+[
+  {
+    "source_id": "synthetic-network-manual",
+    "chunk_id": "network-001",
+    "source_span": {"section": "Synthetic fixture / Gateway troubleshooting", "offset": null},
+    "text": "If gateway 192.168.1.1 returns ERR-1042, inspect the route and verify the configured default gateway."
+  },
+  {
+    "source_id": "synthetic-plc-manual",
+    "chunk_id": "plc-001",
+    "text": "A PLC communication fault may indicate a disconnected cable or incorrect serial settings."
+  },
+  {
+    "source_id": "synthetic-network-manual",
+    "chunk_id": "network-002",
+    "source_span": {"section": "Synthetic fixture / Physical checks"},
+    "text": "Check the Ethernet cable and switch link lights when diagnosing network connectivity."
+  }
+]

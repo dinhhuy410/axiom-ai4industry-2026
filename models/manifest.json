@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "active_model": "qwen2.5-3b-instruct-q4_k_m",
+  "models": [
+    {
+      "id": "qwen2.5-3b-instruct-q4_k_m",
+      "repo_id": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "revision": "main",
+      "filename": "qwen2.5-3b-instruct-q4_k_m.gguf",
+      "local_path": "models/qwen2.5-3b-instruct-q4_k_m.gguf",
+      "format": "gguf",
+      "quantization": "Q4_K_M",
+      "backend": "llama-cpp-python",
+      "original_parameters": 3090000000,
+      "original_parameters_label": "3.09B",
+      "max_pipeline_parameter_budget": 7000000000,
+      "license": "Apache-2.0",
+      "size_bytes_approx": 2100000000,
+      "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+      "offline_only": true,
+      "download_command": "hf download Qwen/Qwen2.5-3B-Instruct-GGUF qwen2.5-3b-instruct-q4_k_m.gguf --local-dir models",
+      "startup_notes": "Load local GGUF via llama_cpp.Llama(model_path='models/qwen2.5-3b-instruct-q4_k_m.gguf', n_ctx=2048, n_gpu_layers=-1) with zero cloud API calls."
+    }
+  ]
+}

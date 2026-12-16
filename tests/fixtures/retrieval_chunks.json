@@ -1,0 +1,6 @@
+[
+  {"source_id": "fixture-network", "chunk_id": "net-001", "text": "Router 192.168.1.10 reports error code ERR-1042 when gateway is unreachable."},
+  {"source_id": "fixture-network", "chunk_id": "net-002", "text": "Địa chỉ IP 10.0.0.1 là gateway mặc định cho mạng nội bộ."},
+  {"source_id": "fixture-plc", "chunk_id": "plc-001", "text": "PLC fault 0xDEADBEEF indicates a hexadecimal diagnostic value; kiểm tra kết nối thiết bị."},
+  {"source_id": "fixture-general", "chunk_id": "gen-001", "text": "Network troubleshooting begins by checking cable and switch status."}
+]

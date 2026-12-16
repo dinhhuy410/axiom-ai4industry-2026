@@ -1,0 +1,2668 @@
+{
+  "entries": [
+    {
+      "term": "Ethernet",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Modbus",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "PROFIBUS",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "PROFINET",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "CAN",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "CANopen",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "DeviceNet",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "INTERBUS",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "AS-i",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "HART",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "RS-232",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "RS-485",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "CSMA/CD",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "CSMA/CA",
+      "group": "protocols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "PLC",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "SCADA",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "DTE",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "DCE",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "MAC",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "CRC",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "ACK",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "TxD",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "RxD",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "DTR",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "DSR",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "RTS",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "CTS",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "GND",
+      "group": "abbreviations",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "mạng truyền thông công nghiệp",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "truyền thông",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "điều khiển",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "truy nhập bus",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "thời gian thực",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "tốc độ bit",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "điện áp",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "trở kháng",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "truyền",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "điều",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "khiển",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "trường",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "điện",
+      "group": "vietnamese_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Master",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Slave",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Process Field Bus",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Medium Access Control",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Twisted Pair",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Receive Data",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Transmit Data",
+      "group": "english_terms",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "V",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "mA",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "pF",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Ω",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "kΩ",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "µ",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "μ",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "bit/s",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Mbit/s",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Baud",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "≤",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "≥",
+      "group": "units_symbols",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "chuẩn hoá",
+      "group": "valid_spelling_variants",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "chuẩn hóa",
+      "group": "valid_spelling_variants",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "tự động hoá",
+      "group": "valid_spelling_variants",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "tự động hóa",
+      "group": "valid_spelling_variants",
+      "origin": "Common industrial-communications terminology",
+      "status": "DOMAIN_CANDIDATE",
+      "use": "Anomaly support only; prevalence never authorizes substitution"
+    },
+    {
+      "term": "Danh mục thuật ngữ",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          112,
+          314,
+          924,
+          398
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "AFP (Alternate Flanks Pulse)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          104,
+          693,
+          697,
+          725
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "AS-i (Actuator Sensor Interface}",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          103,
+          797,
+          764,
+          828
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "AWG (American Wire Gauge)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          103,
+          849,
+          710,
+          886
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bảo toàn dữ liệu",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          104,
+          901,
+          467,
+          935
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bảo toàn khối",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          103,
+          947,
+          418,
+          986
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bit Stuffing",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          103,
+          1007,
+          373,
+          1047
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bridge",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          103,
+          1061,
+          310,
+          1099
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bus hé théng",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          103,
+          1106,
+          382,
+          1150
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bus thiết bị",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          102,
+          1159,
+          354,
+          1200
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Bus trường",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          102,
+          1217,
+          347,
+          1254
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "CAN (Controller Area Network)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          102,
+          1268,
+          759,
+          1300
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Cap quang",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          101,
+          1372,
+          384,
+          1410
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Cấu trúc bus",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          101,
+          1419,
+          401,
+          1458
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Cấu trúc cây",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          101,
+          1471,
+          462,
+          1515
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Cấu trúc hình sao",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          101,
+          1525,
+          560,
+          1564
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Cấu trúc mạch vòng",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          101,
+          1578,
+          529,
+          1622
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Cấu trúc mạng",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          100,
+          1630,
+          433,
+          1675
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Communication processor",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          100,
+          1689,
+          667,
+          1724
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "CRC (Cyclic Redundancy Check),",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          100,
+          1741,
+          689,
+          1777
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "CSMA/CA (Carrier Sense Multiple",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          98,
+          1845,
+          702,
+          1880
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Access with Collision Avoidance),",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          134,
+          1897,
+          730,
+          1929
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "CSMA/CD (Carrier Sense Multiple",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          97,
+          2003,
+          705,
+          2039
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Access with Collision Detection),",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          133,
+          2056,
+          715,
+          2088
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Chế độ truyền tải",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          96,
+          2152,
+          474,
+          2194
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Chuẩn truyền dần",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          96,
+          2203,
+          485,
+          2247
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Daisy-chain",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          96,
+          2263,
+          372,
+          2298
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "DCE (Data Communication",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          90,
+          2315,
+          585,
+          2346
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Equipment}",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          134,
+          2368,
+          410,
+          2404
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "DeviceNet",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          95,
+          2422,
+          361,
+          2452
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Dịch vụ truyền thông",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          926,
+          688,
+          1369,
+          731
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "DNS (Domain Name Service)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          926,
+          746,
+          1510,
+          778
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "DTE (Data Terminal Equipment)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          926,
+          797,
+          1579,
+          832
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Đôi dây xoắn (Twisted Par)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          925,
+          841,
+          1513,
+          883
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Đồng tải nguồn",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          925,
+          894,
+          1266,
+          939
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "FDDI (Fibre Distributed Data",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          925,
+          955,
+          1450,
+          987
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Interface)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          963,
+          1008,
+          1200,
+          1039
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "FDL (Fieldbus Data Link)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          925,
+          1061,
+          1567,
+          1093
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "FMS (Fieldbus Message",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          925,
+          1114,
+          1347,
+          1151
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Specification)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          963,
+          1165,
+          1559,
+          1200
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "FSK (Frequency Shift Keying}",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          924,
+          1270,
+          1520,
+          1306
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "FTP (File Transfer Protocol)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          924,
+          1321,
+          1563,
+          1352
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Gateway",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          924,
+          1373,
+          1164,
+          1408
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Giao thức",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          923,
+          1426,
+          1164,
+          1458
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "HDLC {High Level Data-link",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          923,
+          1480,
+          1421,
+          1516
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Control)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          960,
+          1533,
+          1177,
+          1564
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Hiệu suất sử dụng đường truyền",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          922,
+          1579,
+          1565,
+          1624
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Hiệu suất truyền dữ liệu",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          922,
+          1631,
+          1493,
+          1674
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "IEC 1158-2. 98",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          922,
+          1690,
+          1195,
+          1720
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "IEC 61131-5",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          922,
+          1743,
+          1241,
+          1772
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Interbus-S",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          922,
+          1794,
+          1201,
+          1824
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Kién trúc giao thức",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          921,
+          1839,
+          1569,
+          1882
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "158, 161, 193, 194, 204. 212,",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          964,
+          1899,
+          1498,
+          1931
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Khoảng cach Hamming",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          919,
+          2004,
+          1404,
+          2042
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Lién két",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          919,
+          2050,
+          1132,
+          2088
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Lién két diém-diém (point-to-point),",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          919,
+          2102,
+          1559,
+          2146
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Liên kết điểm-nhiều điểm (multi-",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          920,
+          2206,
+          1511,
+          2245
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "drop)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          956,
+          2265,
+          1122,
+          2301
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Liên kết nhiều điểm (multipoint)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          918,
+          2310,
+          1569,
+          2354
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "LLC (Logical Link Control)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          918,
+          2371,
+          1466,
+          2409
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Mã hóa bit",
+      "group": "development_glossary",
+      "origin": {
+        "page": 270,
+        "bbox": [
+          917,
+          2424,
+          1175,
+          2455
+        ],
+        "source_image_sha256": "ea70fb8a2b0c5ea54e1add5b5bb31c40023102a43b85fb9c9c078ec18f26868a"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "256 Chương 5: Một số van dé trong tích hợp hệ thong",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          150,
+          133,
+          1311,
+          177
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "MAC (Medium Access Control)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          150,
+          257,
+          767,
+          290
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Manchester",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          149,
+          310,
+          424,
+          339
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "MAP (Manufactoring Automation",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          150,
+          361,
+          736,
+          398
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Protocol}",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          187,
+          413,
+          417,
+          446
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "MMS (Manufactoring Message",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          149,
+          466,
+          685,
+          504
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Specification)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          186,
+          518,
+          751,
+          554
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Modbus",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          148,
+          572,
+          382,
+          602
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Modbus Plus",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          147,
+          624,
+          472,
+          653
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Module giao diện mang",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          148,
+          676,
+          655,
+          712
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Mô hình lớp",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          147,
+          728,
+          431,
+          762
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "MPS (Manufactoring",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          146,
+          780,
+          514,
+          815
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Periodic/aperiodic Services)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          183,
+          830,
+          746,
+          865
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "MTBF {Mean Time Between",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          145,
+          883,
+          642,
+          915
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Failures)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          183,
+          936,
+          410,
+          968
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Multi-Master, 61, €2",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          145,
+          989,
+          798,
+          1022
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "NRZ (Non-Return To Zero)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          144,
+          1096,
+          696,
+          1127
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "OPC (OLE for Process Control)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          143,
+          1148,
+          802,
+          1180
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "OSI (Open System Interconnection),",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          143,
+          1252,
+          786,
+          1287
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Parity bit",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          142,
+          1356,
+          442,
+          1390
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "PMS (Peripheral Message",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          141,
+          1407,
+          595,
+          1446
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Specification)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          179,
+          1461,
+          672,
+          1497
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Polling (thỏi tuan tự), 57, 141. 153,",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          141,
+          1507,
+          760,
+          1551
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Process Field Bus (PROFIBUS)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          140,
+          1620,
+          787,
+          1651
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "PROFIBUS-DP. 150",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          139,
+          1671,
+          492,
+          1700
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "PROFIBUS-FMS. 144",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          139,
+          1723,
+          523,
+          1752
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "PROFIBUS-PA",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          138,
+          1775,
+          488,
+          1805
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Protocol (giao thức)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          137,
+          1827,
+          556,
+          1862
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Phương thức truyền dẫn tín hiệu",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          137,
+          1872,
+          785,
+          1916
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "RAC (Remote Access Control)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          136,
+          1932,
+          732,
+          1965
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Repeater",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          136,
+          1985,
+          548,
+          2020
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Router",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          136,
+          2039,
+          348,
+          2069
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "RS-232",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          135,
+          2091,
+          335,
+          2122
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "RS-422",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          135,
+          2143,
+          336,
+          2174
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "RS-485",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          133,
+          2195,
+          330,
+          2224
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "RZ (Return to Zero)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          133,
+          2246,
+          558,
+          2278
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "SMTP (Simple Mail Transfer",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          133,
+          2298,
+          648,
+          2333
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Protocol)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          170,
+          2350,
+          400,
+          2381
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "SNMP (Simple Network Management",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          972,
+          258,
+          1631,
+          295
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Protocol)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          1009,
+          310,
+          1239,
+          341
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "STP (Shielded Twisted Pair}",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          972,
+          361,
+          1579,
+          394
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "TCP/IP (Transmission Control",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          971,
+          467,
+          1513,
+          498
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Protocol/Internet Protocol)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          1008,
+          520,
+          1553,
+          552
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "TDMA (Time Division Multiple",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          969,
+          573,
+          1518,
+          609
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Access)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          1007,
+          625,
+          1301,
+          657
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Tỉ lệ bit lỗi",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          968,
+          671,
+          1231,
+          711
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Tỉ lệ lỗi còn lại",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          967,
+          723,
+          1301,
+          763
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Tính năng thời gian thực",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          967,
+          780,
+          1477,
+          817
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Token Bus",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          968,
+          832,
+          1230,
+          863
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Token Passing",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          967,
+          885,
+          1297,
+          922
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Token Ring. 60",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          968,
+          937,
+          1241,
+          976
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Topology",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          967,
+          992,
+          1199,
+          1029
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Thông tin đồng bộ nhịp",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          966,
+          1038,
+          1459,
+          1083
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Thời gian đáp ứng tối đa",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          966,
+          1091,
+          1475,
+          1136
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Trở đầu cuối",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          965,
+          1143,
+          1265,
+          1180
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Trunk-line/drop-line",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          966,
+          1202,
+          1401,
+          1237
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truy nhập bus",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          965,
+          1254,
+          1299,
+          1288
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền bit song song",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          965,
+          1297,
+          1406,
+          1343
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền dẫn chênh lệch đôi xứng",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          964,
+          1351,
+          1611,
+          1396
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền dẫn không đối xứng",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          965,
+          1403,
+          1529,
+          1450
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền đồng bộ",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          964,
+          1456,
+          1316,
+          1502
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền hai chiều gián đoạn (half-",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          963,
+          1510,
+          1557,
+          1556
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "duplex). 23",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          1002,
+          1570,
+          1202,
+          1606
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền hai chiều toàn phan (duplex),",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          962,
+          1615,
+          1626,
+          1660
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền không đồng bộ. 22",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          961,
+          1718,
+          1437,
+          1764
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền một chiểu (simplex)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          960,
+          1771,
+          1525,
+          1816
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền tải dải cơ sở",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          960,
+          1823,
+          1455,
+          1865
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền tải dải mang",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          960,
+          1874,
+          1391,
+          1922
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Truyền tải dải rộng",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          960,
+          1928,
+          1373,
+          1974
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "UART (Universal Asynchronous",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          959,
+          1990,
+          1528,
+          2026
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Receiver/Transmitter)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          996,
+          2043,
+          1548,
+          2076
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "UDP (User Data Protocol)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          959,
+          2096,
+          1486,
+          2130
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "UTP (Unshielded Twisted Pair)",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          958,
+          2148,
+          1615,
+          2182
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Vô tuyến",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          956,
+          2243,
+          1199,
+          2284
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Xử lý giao thức",
+      "group": "development_glossary",
+      "origin": {
+        "page": 271,
+        "bbox": [
+          955,
+          2300,
+          1362,
+          2339
+        ],
+        "source_image_sha256": "2b19930c1a15242d9136b180bb28f1bd4fe3d9227acde82829c0274738ed27ad"
+      },
+      "status": "OCR_DERIVED_UNVERIFIED"
+    },
+    {
+      "term": "Quản lý công ty",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 20,
+        "bbox": [
+          115,
+          319,
+          365,
+          372
+        ],
+        "source_image_sha256": "cf7d545eb3c83720484a554f3e38d098a3a437232bb2b41840891623510ae1b0"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "Điều hành sản xuất",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 20,
+        "bbox": [
+          114,
+          434,
+          421,
+          481
+        ],
+        "source_image_sha256": "cf7d545eb3c83720484a554f3e38d098a3a437232bb2b41840891623510ae1b0"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "Điều khiển giám sát",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 20,
+        "bbox": [
+          111,
+          552,
+          424,
+          605
+        ],
+        "source_image_sha256": "cf7d545eb3c83720484a554f3e38d098a3a437232bb2b41840891623510ae1b0"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "Điều khiển",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 20,
+        "bbox": [
+          113,
+          673,
+          287,
+          721
+        ],
+        "source_image_sha256": "cf7d545eb3c83720484a554f3e38d098a3a437232bb2b41840891623510ae1b0"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "Chấp hành",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 20,
+        "bbox": [
+          113,
+          809,
+          291,
+          860
+        ],
+        "source_image_sha256": "cf7d545eb3c83720484a554f3e38d098a3a437232bb2b41840891623510ae1b0"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "DTE",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 103,
+        "bbox": [
+          895,
+          365,
+          1086,
+          839
+        ],
+        "source_image_sha256": "69e05fb7aed5a045ba269256f8699c173584c3a57b57f45f102a489fdddec961"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "DCE",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 103,
+        "bbox": [
+          1365,
+          365,
+          1568,
+          839
+        ],
+        "source_image_sha256": "69e05fb7aed5a045ba269256f8699c173584c3a57b57f45f102a489fdddec961"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "DP-Master",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 169,
+        "bbox": [
+          242,
+          505,
+          908,
+          1438
+        ],
+        "source_image_sha256": "902eada81655167994d7aba71b361ba4730d72040941d2ee97381fb95e1bd656"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "Slave 1",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 169,
+        "bbox": [
+          1120,
+          620,
+          1635,
+          805
+        ],
+        "source_image_sha256": "902eada81655167994d7aba71b361ba4730d72040941d2ee97381fb95e1bd656"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    },
+    {
+      "term": "Slave n",
+      "group": "source_reviewed_label",
+      "origin": {
+        "page": 169,
+        "bbox": [
+          1120,
+          1100,
+          1635,
+          1280
+        ],
+        "source_image_sha256": "902eada81655167994d7aba71b361ba4730d72040941d2ee97381fb95e1bd656"
+      },
+      "status": "SOURCE_IMAGE_REVIEWED_BY_ASSISTANT"
+    }
+  ],
+  "annotation_inputs": 0,
+  "holdout_inputs": 0,
+  "out_of_dictionary_is_error": false,
+  "confusables": [
+    [
+      "0",
+      "O"
+    ],
+    [
+      "1",
+      "l",
+      "I"
+    ],
+    [
+      "Ω",
+      "0",
+      "O",
+      "Q"
+    ],
+    [
+      "µ",
+      "μ",
+      "u"
+    ]
+  ],
+  "policy": "No numerical, unit, formula or terminology correction by dictionary frequency or string similarity"
+}

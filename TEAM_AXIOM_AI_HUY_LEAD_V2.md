@@ -1,3 +1,9 @@
+# LỊCH SỬ — V2 KHÔNG CÒN HIỆU LỰC VẬN HÀNH
+
+> Chuyển sang [Playbook V3.1](TEAM_AXIOM_AI_HUY_LEAD_V3.md) và [Decision Log v0.9](docs/AXIOM_DECISIONS_v0.9.md). Mọi mốc cũ, schema A–D-only và câu hỏi grilling bên dưới chỉ lưu lịch sử; không dùng để lập kế hoạch hiện hành.
+
+---
+
 # TEAM AXIOM — AI-HUY | Team Lead & Hands-on Engineer
 
 > **Loại tài liệu:** Chỉ dẫn vận hành cho AI (dùng làm Project Instructions, `AGENTS.md` hoặc nội dung khởi tạo cuộc trò chuyện).  
