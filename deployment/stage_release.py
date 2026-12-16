@@ -59,8 +59,8 @@ def stage(model, license_file, backend_version, kb=None):
             raise ValueError("Copied model checksum mismatch")
         shutil.copyfile(license_file, work / "MODEL-LICENSE.txt")
         manifest = {"active_model": "qwen3-4b-q4-k-m", "models": [{
-            "id": "qwen3-4b-q4-k-m", "original_parameters": 4000000000,
-            "original_parameters_label": "4.0B (official model card)",
+            "id": "qwen3-4b-q4-k-m", "original_parameters": 4022468096,
+            "original_parameters_label": "4,022,468,096 (calculated from official tied-embedding architecture)",
             "license": "Apache-2.0", "source_revision": MODEL_REVISION,
             "source_url": MODEL_SOURCE, "backend": "llama-cpp-python",
             "backend_version": backend_version, "offline_only": True,

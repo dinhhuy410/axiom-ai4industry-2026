@@ -113,7 +113,10 @@ class TurnController:
                 row = self.worker.run(q, seconds=remaining)
                 if time.monotonic() >= cutoff:
                     raise TimeoutError
-                if row["id"] != q["id"] or row["status"] not in ("OK", "ERROR"):
+                if (not isinstance(row, dict) or row.get("id") != q["id"]
+                        or row.get("status") not in ("OK", "ERROR")
+                        or not isinstance(row.get("diagnostics"), dict)
+                        or not isinstance(row.get("choices"), list)):
                     raise RuntimeError("Unexpected worker result")
             except TimeoutError:
                 row = failure(q["id"], "deadline_exceeded")

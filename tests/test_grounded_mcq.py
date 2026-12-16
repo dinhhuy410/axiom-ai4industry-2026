@@ -82,8 +82,12 @@ class TestNativeAnswerV2DoD(unittest.TestCase):
             "options": {"A": "ASCII", "B": "RTU", "C": "APM", "D": "10BASE2"},
         }
         ev = [{"chunk_id": "book:p187", "text": "Modbus hỗ trợ hai chế độ truyền là ASCII và RTU."}]
-        choices, diag = GroundedMCQAnswerer(llm_client=_ScriptedLLM(["A, B, A"]))(q, ev)
+        # Q53 rejects duplicate labels instead of silently deduplicating them.
+        invalid, _ = GroundedMCQAnswerer(max_retries=0, llm_client=_ScriptedLLM(["A, B, A"]))(q, ev)
+        self.assertEqual(invalid, [])
+        choices, diag = GroundedMCQAnswerer(llm_client=_ScriptedLLM(["A, B, A", "A, B"]))(q, ev)
         self.assertEqual(choices, ["A", "B"])
+        self.assertEqual(diag["attempts"], 2)
         self.assertEqual(len(choices), len(set(choices)))
         json.dumps(diag)
 

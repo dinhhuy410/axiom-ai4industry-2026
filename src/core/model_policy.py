@@ -11,7 +11,7 @@ def verify_candidate_manifest(path, check_backend=True):
     model = load_manifest(path)
     required = {
         "id": "qwen3-4b-q4-k-m",
-        "original_parameters": 4000000000,
+        "original_parameters": 4022468096,
         "license": "Apache-2.0",
         "sha256": MODEL_SHA256,
         "source_revision": MODEL_REVISION,

@@ -19,7 +19,11 @@ jobs:
         run: python -B -m unittest discover -s tests -p "test_emergency*.py" -v
       - name: Existing top-level regression
         run: python -B -m unittest discover -s tests -p "test_*.py" -v
+      - name: Data KB regression
+        if: success() || failure()
+        run: python -B -m unittest discover -s tests/data -p "test_kb*.py" -v
       - name: Verified KB handoff
+        if: success() || failure()
         run: |
           python -B src/data/handoff_transfer.py unpack --package data/data_kb_handoff.zip --output /tmp/axiom-received
           python -B -c "from src.data.kb_candidate.package import Candidate; c=Candidate('/tmp/axiom-received/data/knowledge_base_candidates/selected_candidate',verify_index=True); print('KB integrity', c.integrity); assert c.search('RS-485',3)"

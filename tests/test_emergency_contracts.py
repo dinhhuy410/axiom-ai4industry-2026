@@ -27,6 +27,10 @@ class TestEmergencyContracts(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse_btc_text(text, "q")
 
+    def test_bom_only(self):
+        with self.assertRaises(ValueError):
+            parse_btc_text("\ufeff", "q")
+
     def test_decorated_strict(self):
         opts = {"A": "Sai", "B": "Đúng"}
         def parse(raw):

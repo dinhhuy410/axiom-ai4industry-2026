@@ -19,6 +19,8 @@ def parse_btc_text(text, question_id):
     if not isinstance(text, str) or not text.strip() or len(text) > 32000:
         raise ValueError("Invalid clipboard text")
     lines = text.lstrip("\ufeff").strip().splitlines()
+    if not lines:
+        raise ValueError("Empty clipboard text")
     header = next((h for h in HEADERS if lines[0].startswith(h)), None)
     if header is None:
         raise ValueError("Unsupported BTC question prefix")

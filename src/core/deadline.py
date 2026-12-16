@@ -171,8 +171,8 @@ class Supervisor:
         if p is None:
             return
         _stop(p)
-        self.pipe.close()
         self.proc = None
+        self.pipe.close()
 
     def __enter__(self):
         if self.proc is not None:
