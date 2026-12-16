@@ -26,11 +26,27 @@ def tokenize(text: str) -> list[str]:
     for match in _TOKEN_RE.finditer(normalized):
         token = match.group(0)
         if "." in token or ":" in token:
-            try:
-                ipaddress.ip_address(token)
-            except ValueError:
+            address = _ip_with_trailing_punctuation(token)
+            if address is None:
                 # Invalid IP-shaped text is tokenized as ordinary components.
                 tokens.extend(re.findall(r"[\w]+(?:[-'][\w]+)*", token))
                 continue
+            token = address
         tokens.append(token)
     return tokens
+
+
+def _ip_with_trailing_punctuation(token: str) -> str | None:
+    """Return the IP in ``token``, tolerating sentence punctuation after it.
+
+    The IPv6 pattern also consumes a trailing ``.``/``:`` (``"2001:db8::1."``
+    at the end of a sentence). Try the token as-is first so addresses that
+    legitimately end in ``::`` are kept, then without the trailing punctuation.
+    """
+    for candidate in dict.fromkeys((token, token.rstrip("."), token.rstrip(".:"))):
+        try:
+            ipaddress.ip_address(candidate)
+        except ValueError:
+            continue
+        return candidate
+    return None
