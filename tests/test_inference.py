@@ -73,6 +73,27 @@ class TestInferenceAdapter(unittest.TestCase):
         self.assertEqual(preds[0]["diagnostics"]["raw_output"], "E")
         self.assertEqual(preds[0]["diagnostics"]["evidence_ids"], ["mock-facts:ethernet"])
 
+    def test_non_json_serializable_adapter_output_keeps_diagnostics_json_safe(self):
+        class _ObjectOutputAdapter:
+            model_id = "external-object-adapter"
+
+            def generate(self, prompt, *, question=None, evidence=None):
+                return object()
+
+        custom_answer = create_answerer(_ObjectOutputAdapter())
+        preds = run_inference(
+            [_sample_question()],
+            retrieve=lambda q, k: _sample_evidence(),
+            answer=custom_answer,
+            top_k=1,
+        )
+        self.assertEqual(len(preds), 1)
+        self.assertEqual(preds[0]["status"], "ERROR")
+        self.assertEqual(preds[0]["error_code"], "INVALID_CHOICE")
+        self.assertIsNone(preds[0]["choice"])
+        self.assertIsInstance(preds[0]["diagnostics"]["raw_output"], str)
+        json.dumps(preds)
+
     def test_model_unavailable_raises_runtime_error_and_runner_records_inference_error(self):
         unavailable_answer = create_answerer(MockModelAdapter(available=False))
         with self.assertRaises(RuntimeError):

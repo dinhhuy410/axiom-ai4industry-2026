@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any, Callable
 
@@ -95,6 +96,15 @@ class MockModelAdapter:
         return ""
 
 
+def _to_json_safe_raw_output(raw_output: Any) -> Any:
+    """Keep JSON-serializable values as-is and coerce non-serializable objects via repr()."""
+    try:
+        json.dumps(raw_output, allow_nan=False)
+        return raw_output
+    except (TypeError, ValueError):
+        return repr(raw_output)
+
+
 def create_answerer(
     model_adapter: Any | None = None,
 ) -> Callable[[dict[str, Any], list[dict[str, Any]]], tuple[str | None, dict[str, Any]]]:
@@ -119,7 +129,7 @@ def create_answerer(
         diagnostics = {
             "evidence_ids": evidence_ids,
             "model_id": getattr(adapter, "model_id", "unknown"),
-            "raw_output": raw_output,
+            "raw_output": _to_json_safe_raw_output(raw_output),
         }
         return choice, diagnostics
 
