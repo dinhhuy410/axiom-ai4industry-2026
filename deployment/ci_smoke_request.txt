@@ -1,0 +1,1 @@
+One internal Linux CPU build requested by Huy's emergency integration directive, 16/12/2026. No image publication, no model promotion, no corpus redistribution outside private CI. Backend 0.3.16 is an unverified Linux candidate distinct from the Windows benchmark.

@@ -1,0 +1,43 @@
+name: Emergency internal Docker smoke
+on:
+  push:
+    branches: [feat/emergency-integration-2026-12-16]
+    paths: [deployment/ci_smoke_request.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  private-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stage official artifacts and Linux CPU wheels
+        run: |
+          df -h .
+          mkdir -p /tmp/axiom-model deployment/wheels
+          curl --fail --location --retry 2 --max-time 600 -o /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+          curl --fail --location --retry 2 --max-time 30 -o /tmp/axiom-model/LICENSE https://huggingface.co/Qwen/Qwen3-4B/resolve/main/LICENSE
+          python -m deployment.stage_release --model /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf --model-license /tmp/axiom-model/LICENSE --backend-version 0.3.16
+          python -m pip download --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --dest deployment/wheels llama-cpp-python==0.3.16 fastapi==0.115.12 uvicorn==0.34.3
+          python -m deployment.lock_wheels
+          rm /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf
+      - name: Build without network (no registry push)
+        run: |
+          docker pull python:3.12-slim
+          BASE=$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-slim)
+          printf 'Pinned base: %s\n' "$BASE"
+          docker build --network none --build-arg "BASE_IMAGE=$BASE" -t axiom-internal:ci .
+      - name: Actual GGUF over HTTP, no network
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp -d --name axiom-ci axiom-internal:ci
+          docker inspect --format '{{.HostConfig.NetworkMode}}' axiom-ci
+          docker exec -i axiom-ci python - < deployment/ci_smoke.py
+      - name: Diagnostics and remove internal container
+        if: always()
+        run: |
+          docker logs --tail 80 axiom-ci || true
+          docker stop axiom-ci || true
