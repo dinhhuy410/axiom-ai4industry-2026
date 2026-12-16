@@ -20,16 +20,30 @@ def block_network(event, args):
 
 
 class PromptBoundedModel:
-    def __init__(self, model, formatter):
+    def __init__(self, model, formatter, profile=None):
         self.model = model
         self.formatter = formatter
+        self.profile = profile
 
     def create_chat_completion(self, **kwargs):
         prompt = self.formatter(messages=kwargs["messages"]).prompt
         tokens = self.model.tokenize(prompt.encode("utf-8"), add_bos=True, special=True)
         if len(tokens) + kwargs.get("max_tokens", OUTPUT_TOKENS) > N_CTX:
             raise RuntimeError("Full chat prompt exceeds context window")
-        return self.model.create_chat_completion(**kwargs)
+        if self.profile is None:
+            return self.model.create_chat_completion(**kwargs)
+        p = self.profile
+        p["prompt_tokens"] = p.get("prompt_tokens", 0) + len(tokens)
+        started = time.perf_counter()
+        try:
+            response = self.model.create_chat_completion(**kwargs)
+        finally:
+            p["llm_call_ms"] = round(p.get("llm_call_ms", 0) + (time.perf_counter()-started)*1000, 3)
+        usage = response.get("usage", {})
+        completion = usage.get("completion_tokens")
+        if type(completion) is int and completion >= 0:
+            p["completion_tokens"] = p.get("completion_tokens", 0) + completion
+        return response
 
 
 def build_service(kb, manifest):
@@ -56,10 +70,15 @@ def build_service(kb, manifest):
         eos_token="<|im_end|>", bos_token="", stop_token_ids=[model.token_eos()],
     )
     model.chat_handler = fmt.to_chat_handler()
-    bounded = PromptBoundedModel(model, fmt)
+    profile = {} if os.environ.get("AXIOM_PROFILE") == "1" else None
+    bounded = PromptBoundedModel(model, fmt, profile)
 
     def retrieve(question, top_k):
+        started = time.perf_counter()
         rows = adapter.retrieve(question, top_k)
+        if profile is not None:
+            profile["retrieval_ms"] = round((time.perf_counter()-started)*1000, 3)
+        started = time.perf_counter()
 
         def projection(records):
             return render_prompt_evidence(validate_evidence_chunks(records)[0])
@@ -69,6 +88,9 @@ def build_service(kb, manifest):
             token_counter=lambda text: len(model.tokenize(text.encode("utf-8"), add_bos=False, special=True)),
             render=projection,
         )
+        if profile is not None:
+            profile["context_ms"] = round((time.perf_counter()-started)*1000, 3)
+            profile["selected_chunks"] = len(packed["selected_evidence"])
         return packed["selected_evidence"]
 
     def answer_for(client):
@@ -76,7 +98,7 @@ def build_service(kb, manifest):
             llm_client=client, max_retries=1, allow_llm_prior_fallback=False, **settings
         ).answer
 
-    return V2Service(retrieve, answer_for, bounded, top_k=7)
+    return V2Service(retrieve, answer_for, bounded, top_k=7, profile=profile)
 
 
 def failure(key, reason):

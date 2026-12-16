@@ -211,16 +211,38 @@ class V2Service:
     model: object
     top_k: int
     retry_reserve: float = 2
+    profile: dict | None = None
 
     def __call__(self, question, budget):
         client = LimitedClient(self.model, budget, self.retry_reserve)
+        profile = self.profile
+        if profile is not None:
+            profile.clear()
+
+        def retrieve(q, k):
+            if profile is None:
+                return self.retrieve(q, k)
+            started = time.perf_counter()
+            try:
+                return self.retrieve(q, k)
+            finally:
+                profile["retrieval_context_ms"] = round((time.perf_counter()-started)*1000, 3)
 
         def answer(q, evidence):
-            return self.answer_for(client)(q, evidence)
+            if profile is None:
+                return self.answer_for(client)(q, evidence)
+            started = time.perf_counter()
+            try:
+                return self.answer_for(client)(q, evidence)
+            finally:
+                profile["answer_ms"] = round((time.perf_counter()-started)*1000, 3)
 
         (prediction,) = run_inference_v2(
-            [question], retrieve=self.retrieve, answer=answer, top_k=self.top_k
+            [question], retrieve=retrieve, answer=answer, top_k=self.top_k
         )
         if client.denied:
             raise TimeoutError("retry budget exhausted")
+        if profile is not None:
+            profile["attempts"] = client.attempts
+            prediction["diagnostics"]["performance"] = dict(profile)
         return prediction

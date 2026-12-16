@@ -81,6 +81,14 @@ def create_app(factory=None):
                   "answer_texts": [q["options"][k] for k in row["choices"]],
                   "evidence_ids": diag.get("evidence_ids", []),
                   "elapsed_ms": round((time.monotonic() - started) * 1000, 3)}
+        if isinstance(diag.get("performance"), dict):
+            fields = ("retrieval_ms", "context_ms", "retrieval_context_ms", "answer_ms",
+                      "llm_call_ms", "prompt_tokens", "completion_tokens", "selected_chunks", "attempts")
+            result["performance"] = {k: diag["performance"][k] for k in fields
+                                     if type(diag["performance"].get(k)) in (int, float)}
+            for k in ("worker_ms", "decision_ms", "cleanup_ms"):
+                if type(diag.get(k)) in (int, float):
+                    result["performance"][k] = diag[k]
         if row["status"] == "ERROR":
             result["error_code"] = row.get("error_code", "INFERENCE_ERROR")
             result["reason"] = diag.get("reason", "no_valid_answer")
