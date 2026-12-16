@@ -1,0 +1,58 @@
+[
+  {
+    "name": "specialized.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "dad8566582e396d5bea4ad73ed51dab162fe722eba57fb2ba30bb989075290c5",
+    "original": "dad8566582e396d5bea4ad73ed51dab162fe722eba57fb2ba30bb989075290c5"
+  },
+  {
+    "name": "storage.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "646bca050f06c8a6a3f4989198175c57c8f3594cb613bc2f77c8a04692b87793",
+    "original": "646bca050f06c8a6a3f4989198175c57c8f3594cb613bc2f77c8a04692b87793"
+  },
+  {
+    "name": "tables.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "6decd2f47c43e92a3982ec48a8a13c7ba7538e410d1225da8ee9b81cd9705fe9",
+    "original": "6decd2f47c43e92a3982ec48a8a13c7ba7538e410d1225da8ee9b81cd9705fe9"
+  },
+  {
+    "name": "table_geometry.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "63925daba8886ac9d39b0bb96daead5d6bc743ab02f805d274729cd6ec6114a9",
+    "original": "f5246d0ec7925e4783e65b58d93422d266c4a4459bfe149151d3339e4dd78fb9"
+  },
+  {
+    "name": "text.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "51795687e5423de84d6f10a5a753106460f6ed804855ccb10b6c2b7c05669683",
+    "original": "51795687e5423de84d6f10a5a753106460f6ed804855ccb10b6c2b7c05669683"
+  },
+  {
+    "name": "__init__.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "eff0fcaee5aa0b3dedc807b5b3d1e7901395558e4e71598e03f0fe6f9563813c",
+    "original": "eff0fcaee5aa0b3dedc807b5b3d1e7901395558e4e71598e03f0fe6f9563813c"
+  },
+  {
+    "name": "review_projection.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "42210c04ef1b9e2befc7a9f03120deb3c2af7b5438042ebc68677503b6e56d6e",
+    "original": "42210c04ef1b9e2befc7a9f03120deb3c2af7b5438042ebc68677503b6e56d6e"
+  }
+]
