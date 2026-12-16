@@ -1,4 +1,4 @@
-"""Native Contract v2 grounded local LLM answerer (SPEC-04, STD-02, STD-03)."""
+"""Native Contract v2 grounded local LLM answerer (Q53, SPEC-04, STD-02, STD-03)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,9 @@ from src.inference.local_llm import DEFAULT_MANIFEST_PATH, LocalLLMAnswerer
 VALID_QUESTION_TYPES = ("single_choice", "multiple_choice", "true_false")
 ABSTAIN_TOKEN = "INSUFFICIENT_EVIDENCE"
 MAX_ALLOWED_RETRIES = 2
+DEFAULT_N_CTX = 4096
+DEFAULT_MAX_OUTPUT_TOKENS = 24
+DEFAULT_RETRY_RESERVE_TOKENS = 256
 
 _AMBIGUITY_WORD_RE = re.compile(
     r"\b(?:or|hoặc|hoac|hay|maybe|perhaps|could\s+be|either|có\s*thể|co\s*the)\b",
@@ -50,20 +53,23 @@ def detect_prompt_injection(text: str) -> list[str]:
 
 
 def validate_question(question: Any) -> tuple[str, str, dict[str, str]]:
-    """Validate Contract v2 question strictly before casting.
+    """Validate Native Contract v2 question strictly without mutating original option labels.
 
-    Returns (stem, question_type, options_dict). Raises RuntimeError on invalid schema.
+    - Requires explicit 'question_type' in VALID_QUESTION_TYPES (no implicit default).
+    - Preserves exact original string keys in 'options' (does not strip/alter keys).
     """
     if not isinstance(question, Mapping):
         raise RuntimeError("Question must be a mapping.")
 
     stem = question.get("stem")
-    if not isinstance(stem, str) or not stem.strip():
+    if not isinstance(stem, str) or isinstance(stem, bool) or not stem.strip():
         raise RuntimeError("Question must contain a non-empty string 'stem'.")
 
-    q_type = question.get("question_type", "single_choice")
-    if not isinstance(q_type, str) or q_type not in VALID_QUESTION_TYPES:
-        raise RuntimeError(f"Unsupported question_type: {q_type!r}.")
+    if "question_type" not in question:
+        raise RuntimeError("Question must explicitly provide 'question_type' in Native Contract v2.")
+    q_type = question.get("question_type")
+    if not isinstance(q_type, str) or isinstance(q_type, bool) or q_type not in VALID_QUESTION_TYPES:
+        raise RuntimeError(f"Unsupported or missing question_type: {q_type!r}.")
 
     raw_options = question.get("options")
     if not isinstance(raw_options, Mapping) or len(raw_options) == 0:
@@ -73,12 +79,10 @@ def validate_question(question: Any) -> tuple[str, str, dict[str, str]]:
     for key, val in raw_options.items():
         if not isinstance(key, str) or isinstance(key, bool) or not key.strip():
             raise RuntimeError(f"Option label must be a non-empty string, got {key!r}.")
-        if not isinstance(val, str) or not val.strip():
-            raise RuntimeError(f"Option text for '{key}' must be a non-empty string.")
-        norm_key = key.strip()
-        if norm_key in options:
-            raise RuntimeError(f"Duplicate option label after normalization: '{norm_key}'.")
-        options[norm_key] = val.strip()
+        if not isinstance(val, str) or isinstance(val, bool) or not val.strip():
+            raise RuntimeError(f"Option text for {key!r} must be a non-empty string.")
+        # Preserve exact original key (do NOT strip or case-fold)
+        options[key] = val.strip()
 
     if q_type == "true_false" and len(options) != 2:
         raise RuntimeError(f"true_false question must have exactly 2 options, got {len(options)}.")
@@ -89,10 +93,7 @@ def validate_question(question: Any) -> tuple[str, str, dict[str, str]]:
 def validate_evidence_chunks(
     evidence: Any,
 ) -> tuple[list[tuple[str, str]], list[str], list[str], int]:
-    """Strictly validate evidence chunks without coercing None into 'None' (STD-03).
-
-    Returns (valid_pairs[(chunk_id, safe_text)], evidence_ids, injection_signals, invalid_count).
-    """
+    """Strictly validate selected evidence chunks without coercing None into 'None' (STD-03)."""
     if evidence is None or isinstance(evidence, (str, bytes)) or not isinstance(evidence, Sequence):
         return [], [], [], 1 if evidence is not None else 0
 
@@ -144,9 +145,51 @@ def validate_evidence_chunks(
     return valid_pairs, evidence_ids, injection_signals, invalid_count
 
 
-def _match_single_label(token: str, key_lookup: Mapping[str, str]) -> str | None:
+def _build_label_lookups(
+    valid_labels: Sequence[str],
+) -> tuple[set[str], dict[str, list[str]], dict[str, list[str]]]:
+    exact_set = set(valid_labels)
+    stripped_map: dict[str, list[str]] = {}
+    casefold_map: dict[str, list[str]] = {}
+    for label in valid_labels:
+        s = label.strip()
+        stripped_map.setdefault(s, []).append(label)
+        cf = s.casefold()
+        casefold_map.setdefault(cf, []).append(label)
+    return exact_set, stripped_map, casefold_map
+
+
+def _match_single_label(
+    token: str,
+    exact_set: set[str],
+    stripped_map: Mapping[str, list[str]],
+    casefold_map: Mapping[str, list[str]],
+) -> str | None:
+    """Resolve a label token with exact lookup first; refuse ambiguous stripped/case-folded matches."""
+    # 1. Exact verbatim match (preserves whitespace-padded and case-distinct keys like " A " or "a"/"A")
+    if token in exact_set:
+        return token
+
     cleaned = token.strip().strip("()[]{}\"'`.,;:")
-    return key_lookup.get(cleaned.upper())
+    if not cleaned:
+        return None
+
+    # 2. Exact match after stripping wrapper punctuation
+    if cleaned in exact_set:
+        return cleaned
+
+    # 3. Unambiguous stripped-whitespace match (e.g. "A" -> " A " if no other label strips to "A")
+    s_matches = stripped_map.get(cleaned, [])
+    if len(s_matches) == 1:
+        return s_matches[0]
+    if len(s_matches) > 1:
+        return None  # Ambiguous whitespace collision
+
+    # 4. Unambiguous case-fold fallback (refused whenever case-distinct labels like "a" and "A" exist)
+    cf_matches = casefold_map.get(cleaned.casefold(), [])
+    if len(cf_matches) == 1:
+        return cf_matches[0]
+    return None
 
 
 def parse_v2_choices(
@@ -155,27 +198,35 @@ def parse_v2_choices(
     question_type: str,
     valid_labels: Sequence[str],
 ) -> list[str]:
-    """Strictly parse native v2 choices (list[str]) from raw LLM output (STD-02).
+    """Strictly parse native v2 choices (list[str]) from raw LLM output.
 
-    Returns [] on abstention, ambiguity (e.g. 'A or B'), or invalid labels.
+    Policy:
+    - Exact lookup precedes case-fold; ambiguous case-fold collisions (e.g. 'a' vs 'A') are rejected.
+    - Ambiguous wording ('A or B', 'A hoặc B') is rejected.
+    - Raw duplicates in multiple_choice (e.g. 'A, A' or ['A', 'A']) are rejected (not silently deduped)
+      so malformed/repetitive outputs trigger bounded retry rather than passing silently.
     """
     if not isinstance(raw_output, str):
         return []
-    text = raw_output.strip()
-    if not text or text.upper() == ABSTAIN_TOKEN:
+    if not raw_output or raw_output.strip() == "":
+        return []
+    if raw_output.strip().upper() == ABSTAIN_TOKEN:
+        return []
+    if _AMBIGUITY_WORD_RE.search(raw_output):
         return []
 
-    if _AMBIGUITY_WORD_RE.search(text):
-        return []
+    exact_set, stripped_map, casefold_map = _build_label_lookups(valid_labels)
 
-    key_lookup = {label.upper(): label for label in valid_labels}
-    stripped = _PREFIX_STRIP_RE.sub("", text).strip()
-
+    # Preserve exact raw_output first for single/TF before stripping prefix/whitespace
     if question_type in ("single_choice", "true_false"):
-        matched = _match_single_label(stripped, key_lookup)
+        if raw_output in exact_set:
+            return [raw_output]
+        stripped = _PREFIX_STRIP_RE.sub("", raw_output.strip())
+        matched = _match_single_label(stripped, exact_set, stripped_map, casefold_map)
         return [matched] if matched is not None else []
 
-    # multiple_choice: accept JSON array of strings or comma/semicolon-separated labels
+    # multiple_choice: JSON string array or comma/semicolon/newline-separated labels
+    stripped = _PREFIX_STRIP_RE.sub("", raw_output.strip()).strip()
     tokens: list[str]
     if stripped.startswith("[") and stripped.endswith("]"):
         try:
@@ -195,13 +246,28 @@ def parse_v2_choices(
 
     resolved: list[str] = []
     for tok in tokens:
-        matched = _match_single_label(tok, key_lookup)
+        matched = _match_single_label(tok, exact_set, stripped_map, casefold_map)
         if matched is None:
-            return []  # Reject if ANY token is unknown/ambiguous
-        if matched not in resolved:
-            resolved.append(matched)
+            return []  # Reject unknown or ambiguous label
+        if matched in resolved:
+            return []  # Reject raw duplicate labels (e.g. ["A", "A"])
+        resolved.append(matched)
 
     return resolved
+
+
+def count_text_tokens(llm: Any, text: str) -> tuple[int, str]:
+    """Count tokens using real llama.cpp tokenizer when available, else conservative estimate."""
+    tokenize_fn = getattr(llm, "tokenize", None)
+    if callable(tokenize_fn):
+        try:
+            toks = tokenize_fn(text.encode("utf-8"), add_bos=False)
+            return len(toks), "llama_tokenizer"
+        except TypeError:
+            toks = tokenize_fn(text.encode("utf-8"))
+            return len(toks), "llama_tokenizer"
+    # Conservative fallback (~3 chars/token for Vietnamese/technical text)
+    return max(1, (len(text) + 2) // 3), "char_estimate"
 
 
 def build_v2_messages(
@@ -214,8 +280,8 @@ def build_v2_messages(
     labels_str = ", ".join(options.keys())
     if question_type == "multiple_choice":
         format_rule = (
-            f"Trả về danh sách các nhãn đúng trong [{labels_str}], phân cách bằng dấu phẩy "
-            "(ví dụ: A, C). Không giải thích."
+            f"Trả về danh sách các nhãn đúng duy nhất (không lặp lại) trong [{labels_str}], "
+            "phân cách bằng dấu phẩy (ví dụ: A, C). Không giải thích."
         )
     else:
         format_rule = f"Chỉ trả về đúng 1 nhãn duy nhất trong [{labels_str}]. Không giải thích."
@@ -259,8 +325,11 @@ class GroundedMCQAnswerer:
         max_retries: int = 1,
         allow_llm_prior_fallback: bool = False,
         base_dir: str | Path | None = None,
-        n_ctx: int = 2048,
+        n_ctx: int = DEFAULT_N_CTX,
         n_gpu_layers: int = -1,
+        max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+        retry_reserve_tokens: int = DEFAULT_RETRY_RESERVE_TOKENS,
+        deadline_s: float | None = 90.0,
         verify_checksum: bool = False,
         llm_client: Any = None,
     ) -> None:
@@ -268,9 +337,17 @@ class GroundedMCQAnswerer:
             raise ValueError("LLM-prior fallback must remain OFF per AXIOM policy.")
         if not isinstance(max_retries, int) or isinstance(max_retries, bool) or max_retries < 0 or max_retries > MAX_ALLOWED_RETRIES:
             raise ValueError(f"max_retries must be an integer between 0 and {MAX_ALLOWED_RETRIES}.")
+        if not isinstance(n_ctx, int) or isinstance(n_ctx, bool) or n_ctx < 512:
+            raise ValueError("n_ctx must be an integer >= 512.")
+        if deadline_s is not None and (isinstance(deadline_s, bool) or not isinstance(deadline_s, (int, float)) or deadline_s <= 0):
+            raise ValueError("deadline_s must be a positive number or None.")
 
         self.max_retries = max_retries
         self.allow_llm_prior_fallback = False
+        self.n_ctx = n_ctx
+        self.max_output_tokens = max_output_tokens
+        self.retry_reserve_tokens = retry_reserve_tokens
+        self.deadline_s = float(deadline_s) if deadline_s is not None else None
         self._local_llm = LocalLLMAnswerer(
             manifest_path=manifest_path,
             base_dir=base_dir,
@@ -284,8 +361,47 @@ class GroundedMCQAnswerer:
     def model_id(self) -> str:
         return str(self._local_llm.model_entry["id"])
 
+    def _fit_selected_evidence(
+        self,
+        llm: Any,
+        stem: str,
+        q_type: str,
+        options: Mapping[str, str],
+        valid_pairs: Sequence[tuple[str, str]],
+    ) -> tuple[list[tuple[str, str]], int, str, int]:
+        """Select only evidence chunks that fit within n_ctx leaving headroom for generation + retry."""
+        empty_msgs = build_v2_messages(stem, q_type, options, [])
+        base_text = empty_msgs[0]["content"] + "\n" + empty_msgs[1]["content"]
+        base_tokens, tok_source = count_text_tokens(llm, base_text)
+
+        reserved = self.max_output_tokens + (self.retry_reserve_tokens if self.max_retries > 0 else 64)
+        evidence_budget = self.n_ctx - base_tokens - reserved
+        if evidence_budget <= 0:
+            raise RuntimeError(
+                f"Prompt overhead ({base_tokens} tokens + {reserved} reserved) exceeds n_ctx={self.n_ctx}."
+            )
+
+        selected: list[tuple[str, str]] = []
+        used_ev_tokens = 0
+        for cid, txt in valid_pairs:
+            line = f"[{cid}] {txt}\n"
+            chunk_tokens, _ = count_text_tokens(llm, line)
+            if used_ev_tokens + chunk_tokens <= evidence_budget:
+                selected.append((cid, txt))
+                used_ev_tokens += chunk_tokens
+
+        dropped = len(valid_pairs) - len(selected)
+        return selected, base_tokens + used_ev_tokens, tok_source, dropped
+
+    def _check_deadline(self, start_time: float, stage: str) -> None:
+        if self.deadline_s is not None and (time.perf_counter() - start_time) >= self.deadline_s:
+            raise RuntimeError(
+                f"Inference deadline ({self.deadline_s:.2f}s) exceeded before {stage}."
+            )
+
     def answer(self, question: Any, evidence: Any) -> tuple[list[str], dict[str, Any]]:
         """Return (choices: list[str], diagnostics: dict) following Native Contract v2."""
+        t0 = time.perf_counter()
         stem, q_type, options = validate_question(question)
         valid_pairs, evidence_ids, injection_signals, invalid_evidence_count = validate_evidence_chunks(
             evidence
@@ -302,7 +418,11 @@ class GroundedMCQAnswerer:
                 "llm_prior_fallback": False,
                 "evidence_ids": evidence_ids,
                 "invalid_evidence_count": invalid_evidence_count,
+                "dropped_evidence_for_context": 0,
                 "injection_signals": injection_signals,
+                "n_ctx": self.n_ctx,
+                "prompt_tokens": 0,
+                "tokenizer_source": "none",
                 "attempts": 0,
                 "max_retries": self.max_retries,
                 "raw_outputs": [],
@@ -310,12 +430,23 @@ class GroundedMCQAnswerer:
                 "latency_ms": 0.0,
             }
 
+        self._check_deadline(t0, "model_load")
         llm = self._local_llm.load()
-        convo = build_v2_messages(stem, q_type, options, valid_pairs)
+
+        selected_pairs, prompt_tokens, tokenizer_source, dropped_for_ctx = self._fit_selected_evidence(
+            llm, stem, q_type, options, valid_pairs
+        )
+        selected_evidence_ids = [cid for cid, _ in selected_pairs]
+        if not selected_pairs:
+            raise RuntimeError(
+                f"No selected evidence chunk fits within n_ctx={self.n_ctx} (prompt_tokens={prompt_tokens})."
+            )
+
+        convo = build_v2_messages(stem, q_type, options, selected_pairs)
         valid_labels = list(options.keys())
         labels_str = ", ".join(valid_labels)
         repair_prompt = (
-            "Định dạng vừa rồi không hợp lệ hoặc mơ hồ. "
+            "Định dạng vừa rồi không hợp lệ, trùng lặp hoặc mơ hồ. "
             f"Chỉ dựa vào <EVIDENCE_DATA>, trả về nhãn hợp lệ trong [{labels_str}] "
             f"(hoặc {ABSTAIN_TOKEN} nếu không đủ bằng chứng). Không giải thích."
         )
@@ -323,19 +454,19 @@ class GroundedMCQAnswerer:
         raw_outputs: list[str] = []
         choices: list[str] = []
         abstained_reason: str | None = None
-        t0 = time.perf_counter()
 
         for attempt in range(1, self.max_retries + 2):
+            self._check_deadline(t0, f"attempt_{attempt}")
             try:
                 resp = llm.create_chat_completion(
                     messages=convo,
                     temperature=0.0,
-                    max_tokens=24,
+                    max_tokens=self.max_output_tokens,
                 )
                 content = resp["choices"][0]["message"]["content"]
                 if not isinstance(content, str):
                     raise RuntimeError(f"Model returned non-string content: {type(content).__name__}")
-                raw = content.strip()
+                raw = content
             except RuntimeError:
                 raise
             except Exception as exc:
@@ -343,7 +474,7 @@ class GroundedMCQAnswerer:
 
             raw_outputs.append(raw)
 
-            if raw.upper() == ABSTAIN_TOKEN:
+            if raw.strip().upper() == ABSTAIN_TOKEN:
                 abstained_reason = "insufficient_evidence"
                 break
 
@@ -353,6 +484,7 @@ class GroundedMCQAnswerer:
                 break
 
             if attempt <= self.max_retries:
+                self._check_deadline(t0, f"retry_after_attempt_{attempt}")
                 convo.append({"role": "assistant", "content": raw})
                 convo.append({"role": "user", "content": repair_prompt})
             else:
@@ -366,9 +498,13 @@ class GroundedMCQAnswerer:
             "question_type": q_type,
             "offline_only": True,
             "llm_prior_fallback": False,
-            "evidence_ids": evidence_ids,
+            "evidence_ids": selected_evidence_ids,
             "invalid_evidence_count": invalid_evidence_count,
+            "dropped_evidence_for_context": dropped_for_ctx,
             "injection_signals": injection_signals,
+            "n_ctx": self.n_ctx,
+            "prompt_tokens": prompt_tokens,
+            "tokenizer_source": tokenizer_source,
             "attempts": len(raw_outputs),
             "max_retries": self.max_retries,
             "raw_outputs": raw_outputs,
