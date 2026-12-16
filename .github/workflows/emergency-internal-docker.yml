@@ -2,7 +2,7 @@ name: Emergency internal Docker smoke
 on:
   push:
     branches: [feat/emergency-integration-2026-12-16]
-    paths: [deployment/ci_smoke_request.txt]
+    paths: [deployment/ci_smoke_request.txt, .github/workflows/emergency-internal-docker.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,8 +21,8 @@ jobs:
           mkdir -p /tmp/axiom-model deployment/wheels
           curl --fail --location --retry 2 --max-time 600 -o /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
           curl --fail --location --retry 2 --max-time 30 -o /tmp/axiom-model/LICENSE https://huggingface.co/Qwen/Qwen3-4B/resolve/main/LICENSE
-          python -m deployment.stage_release --model /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf --model-license /tmp/axiom-model/LICENSE --backend-version 0.3.16
-          python -m pip download --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --dest deployment/wheels llama-cpp-python==0.3.16 fastapi==0.115.12 uvicorn==0.34.3
+          python -m deployment.stage_release --model /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf --model-license /tmp/axiom-model/LICENSE --backend-version 0.3.18
+          python -m pip download --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --dest deployment/wheels llama-cpp-python==0.3.18 fastapi==0.115.12 uvicorn==0.34.3
           python -m deployment.lock_wheels
           rm /tmp/axiom-model/Qwen3-4B-Q4_K_M.gguf
       - name: Build without network (no registry push)
