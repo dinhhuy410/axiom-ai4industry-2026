@@ -61,7 +61,7 @@ def validate_question(question: Any) -> tuple[str, str, dict[str, str]]:
     if not isinstance(stem, str) or not stem.strip():
         raise RuntimeError("Question must contain a non-empty string 'stem'.")
 
-    q_type = question.get("question_type", "single_choice")
+    q_type = question.get("question_type")
     if not isinstance(q_type, str) or q_type not in VALID_QUESTION_TYPES:
         raise RuntimeError(f"Unsupported question_type: {q_type!r}.")
 
@@ -76,7 +76,7 @@ def validate_question(question: Any) -> tuple[str, str, dict[str, str]]:
         if not isinstance(val, str) or not val.strip():
             raise RuntimeError(f"Option text for '{key}' must be a non-empty string.")
         norm_key = key.strip()
-        if norm_key in options:
+        if any(norm_key.casefold() == existing.casefold() for existing in options):
             raise RuntimeError(f"Duplicate option label after normalization: '{norm_key}'.")
         options[norm_key] = val.strip()
 
@@ -129,6 +129,10 @@ def validate_evidence_chunks(
             continue
 
         chunk_id = raw_id.strip()
+        # IDs are opaque identifiers, not instructions or tag delimiters.
+        if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,200}", chunk_id):
+            invalid_count += 1
+            continue
         for sig in detect_prompt_injection(raw_text):
             if sig not in injection_signals:
                 injection_signals.append(sig)
@@ -154,6 +158,7 @@ def parse_v2_choices(
     *,
     question_type: str,
     valid_labels: Sequence[str],
+    option_texts: Mapping[str, str] | None = None,
 ) -> list[str]:
     """Strictly parse native v2 choices (list[str]) from raw LLM output (STD-02).
 
@@ -165,11 +170,24 @@ def parse_v2_choices(
     if not text or text.upper() == ABSTAIN_TOKEN:
         return []
 
+    key_lookup = {label.upper(): label for label in valid_labels}
+    if len(key_lookup) != len(valid_labels):
+        return []
+    stripped = _PREFIX_STRIP_RE.sub("", text).strip()
+
+    # Only accept a decorated label when the complete trailing text matches
+    # that option. Never extract the first letter from arbitrary prose.
+    if question_type in ("single_choice", "true_false") and option_texts:
+        for label in valid_labels:
+            match = re.fullmatch(re.escape(label) + r"\s*[.):]\s*(.+)", stripped,
+                                 flags=re.IGNORECASE | re.DOTALL)
+            if match and label in option_texts:
+                normalize = lambda value: " ".join(value.split()).casefold()
+                if normalize(match.group(1)) == normalize(option_texts[label]):
+                    return [label]
+
     if _AMBIGUITY_WORD_RE.search(text):
         return []
-
-    key_lookup = {label.upper(): label for label in valid_labels}
-    stripped = _PREFIX_STRIP_RE.sub("", text).strip()
 
     if question_type in ("single_choice", "true_false"):
         matched = _match_single_label(stripped, key_lookup)
@@ -198,10 +216,16 @@ def parse_v2_choices(
         matched = _match_single_label(tok, key_lookup)
         if matched is None:
             return []  # Reject if ANY token is unknown/ambiguous
-        if matched not in resolved:
-            resolved.append(matched)
+        if matched in resolved:
+            return []
+        resolved.append(matched)
 
     return resolved
+
+
+def render_prompt_evidence(valid_pairs: Sequence[tuple[str, str]]) -> str:
+    """One evidence projection shared by the context budget and model prompt."""
+    return "\n".join(f"[{cid}] {txt}" for cid, txt in valid_pairs)
 
 
 def build_v2_messages(
@@ -231,7 +255,7 @@ def build_v2_messages(
         f"4. {format_rule}"
     )
 
-    evidence_block = "\n".join(f"[{cid}] {txt}" for cid, txt in valid_pairs)
+    evidence_block = render_prompt_evidence(valid_pairs)
     option_lines = "\n".join(f"{label}. {text}" for label, text in options.items())
 
     user_content = (
@@ -347,7 +371,7 @@ class GroundedMCQAnswerer:
                 abstained_reason = "insufficient_evidence"
                 break
 
-            parsed = parse_v2_choices(raw, question_type=q_type, valid_labels=valid_labels)
+            parsed = parse_v2_choices(raw, question_type=q_type, valid_labels=valid_labels, option_texts=options)
             if parsed:
                 choices = parsed
                 break

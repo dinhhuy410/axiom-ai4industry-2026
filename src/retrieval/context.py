@@ -169,6 +169,7 @@ def build_evidence_context(
     *,
     token_budget: int,
     token_counter: TokenCounter,
+    render: Callable[[list[dict]], str] | None = None,
 ) -> dict:
     """Build context without truncating evidence; oversized chunks are reported.
 
@@ -180,6 +181,10 @@ def build_evidence_context(
         raise ValueError("token_budget must be a non-negative integer")
     if not callable(token_counter):
         raise ValueError("token_counter must be callable")
+
+    renderer = _render if render is None else render
+    if not callable(renderer):
+        raise ValueError("render must be callable")
 
     records = [
         occurrence
@@ -198,14 +203,14 @@ def build_evidence_context(
     omitted: list[dict] = []
     for candidate in unique:
         proposed = selected + [candidate]
-        if count_tokens(_render(proposed)) <= token_budget:
+        if count_tokens(renderer(proposed)) <= token_budget:
             selected.append(candidate)
         else:
             skipped = deepcopy(candidate)
             skipped["omission_reason"] = "token_budget_exceeded"
             omitted.append(skipped)
 
-    context_text = _render(selected)
+    context_text = renderer(selected)
     return {
         "context": context_text,
         "selected_evidence": selected,
