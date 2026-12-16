@@ -1,0 +1,8 @@
+**
+!src/
+!src/**
+!index.html
+!web.py
+!btc.py
+!model.json
+!web-requirements.txt

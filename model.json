@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "active_model": "qwen3-4b-q4_k_m",
+  "models": [
+    {
+      "id": "qwen3-4b-q4_k_m",
+      "repo_id": "Qwen/Qwen3-4B-GGUF",
+      "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+      "filename": "Qwen3-4B-Q4_K_M.gguf",
+      "local_path": "/app/model.gguf",
+      "format": "gguf",
+      "quantization": "Q4_K_M",
+      "backend": "llama-cpp-python",
+      "original_parameters": 4000000000,
+      "original_parameters_label": "4.0B",
+      "max_pipeline_parameter_budget": 7000000000,
+      "license": "Apache-2.0",
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "offline_only": true
+    }
+  ]
+}
