@@ -9,6 +9,7 @@ import re
 import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+from .performance import llama_cpu_kwargs
 
 VALID_CHOICES = ("A", "B", "C", "D")
 MAX_PIPELINE_PARAMETERS = 7_000_000_000
@@ -237,6 +238,7 @@ class LocalLLMAnswerer:
                 n_ctx=self.n_ctx,
                 n_gpu_layers=self.n_gpu_layers,
                 verbose=False,
+                **llama_cpu_kwargs(),
             )
         except Exception as exc:
             raise RuntimeError(f"Failed to load local LLM from '{model_path}': {exc}") from exc
