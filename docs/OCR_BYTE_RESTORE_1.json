@@ -1,0 +1,58 @@
+[
+  {
+    "name": "backend.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "9ec103c036c72abf982bfe1c725ac48ba43300c549371e4181a164d802cc60ec",
+    "original": "9ec103c036c72abf982bfe1c725ac48ba43300c549371e4181a164d802cc60ec"
+  },
+  {
+    "name": "contracts.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "dbecea4249f90d026932ebf13c32b519eb17b6392820e05247c31e20232f9364",
+    "original": "dbecea4249f90d026932ebf13c32b519eb17b6392820e05247c31e20232f9364"
+  },
+  {
+    "name": "detector.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "39b9f46f1e31d45c43a91318d6b04eb905c0756d4b4b58404055c99e7a1cecf8",
+    "original": "3a82847d2bf9ab1913b4eaf08f9ab27f34309b56b05e82607dc36f06922a8daa"
+  },
+  {
+    "name": "eligibility.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "3c41190b4462313dd4c89c0e81b4d7025ad21ba6fa5d4f36f31667452bf5b819",
+    "original": "3c41190b4462313dd4c89c0e81b4d7025ad21ba6fa5d4f36f31667452bf5b819"
+  },
+  {
+    "name": "fusion.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "9ade8e862043f56274d94a1a4f0854f493d77fcfddb49d99f13c2398836b8383",
+    "original": "9ade8e862043f56274d94a1a4f0854f493d77fcfddb49d99f13c2398836b8383"
+  },
+  {
+    "name": "gate.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "57bf33726bb0b9d837b7cab593b873ec1a988942f3d0b1cfa809affeda84310e",
+    "original": "57bf33726bb0b9d837b7cab593b873ec1a988942f3d0b1cfa809affeda84310e"
+  },
+  {
+    "name": "gate_core.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "94eb42d9f8015d103ca5464ccc88980bcfefa2e2635faad6dcabd840753112af",
+    "original": "5887993a07e15e76bd31e49276d84eea86850be35905c648622747133ae18378"
+  }
+]

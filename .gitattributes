@@ -1,0 +1,22 @@
+# Preserve byte-level OCR algorithm seals
+src/data/ocr_pipeline/backend.py -text
+src/data/ocr_pipeline/contracts.py -text
+src/data/ocr_pipeline/detector.py -text
+src/data/ocr_pipeline/eligibility.py -text
+src/data/ocr_pipeline/fusion.py -text
+src/data/ocr_pipeline/gate.py -text
+src/data/ocr_pipeline/gate_core.py -text
+src/data/ocr_pipeline/geometry.py -text
+src/data/ocr_pipeline/latex_syntax.py -text
+src/data/ocr_pipeline/metrics.py -text
+src/data/ocr_pipeline/native_worker.py -text
+src/data/ocr_pipeline/review.py -text
+src/data/ocr_pipeline/risk.py -text
+src/data/ocr_pipeline/runner.py -text
+src/data/ocr_pipeline/specialized.py -text
+src/data/ocr_pipeline/storage.py -text
+src/data/ocr_pipeline/tables.py -text
+src/data/ocr_pipeline/table_geometry.py -text
+src/data/ocr_pipeline/text.py -text
+src/data/ocr_pipeline/__init__.py -text
+src/data/ocr_pipeline/review_projection.py -text
