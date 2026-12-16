@@ -1,0 +1,58 @@
+[
+  {
+    "name": "geometry.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "b6c69b9786302d3b528794a7a477d37323be7acfa4b1078ca836ec1f3f9f8e48",
+    "original": "cceaa45e2e0c943fbed5e73692ce3bde772c3470440fbce3a2a712706a8041da"
+  },
+  {
+    "name": "latex_syntax.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "4cb3d04020f79f1e3ee9dd6ea2ae2145ffa17b012940dcc729313c7d98b782e9",
+    "original": "c8f28d62ac409e8757c2b6421e725cad675c3d13ab50e7a794cf96290c3a452a"
+  },
+  {
+    "name": "metrics.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "73c7817ebdc56800df4f158a5ef42a737871eeb61d87d29d5a3cafe3487dc0e2",
+    "original": "8a9a9103087b0f6a19a449c8bf79472d49d51667036c2b8e678897e7c0490e75"
+  },
+  {
+    "name": "native_worker.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "6441e38c2392ef441f8dfd0de0e24e346264e23730da944c695f03149a4011dc",
+    "original": "6441e38c2392ef441f8dfd0de0e24e346264e23730da944c695f03149a4011dc"
+  },
+  {
+    "name": "review.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "38f4afb58f53d000b3685ba034576c93d4a9a1a7782cf5cd67e3babefa587686",
+    "original": "38f4afb58f53d000b3685ba034576c93d4a9a1a7782cf5cd67e3babefa587686"
+  },
+  {
+    "name": "risk.py",
+    "match": true,
+    "changed": true,
+    "style": "CRLF",
+    "expected": "6718e10aa2b07443c294a11d00bafc0409639f13c787b903a98e4d568079019b",
+    "original": "a84fe7d066dddc45c05ff96f2e17bce4e1896589418d4bf26a3f5e7c69dbeee8"
+  },
+  {
+    "name": "runner.py",
+    "match": true,
+    "changed": false,
+    "style": "LF",
+    "expected": "5d2f1673a7050fd18b5eeb861062b63076f668567d14933697702f7fedcdd194",
+    "original": "5d2f1673a7050fd18b5eeb861062b63076f668567d14933697702f7fedcdd194"
+  }
+]
