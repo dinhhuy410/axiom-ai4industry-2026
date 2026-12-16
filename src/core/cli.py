@@ -6,19 +6,42 @@ from .mock_adapters import mock_answer, mock_retrieve
 from .runner import run_inference
 
 
+def reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["mock"], required=True)
+    parser.add_argument("--mode", choices=["mock", "rag"], required=True)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--kb", type=Path)
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--seconds", type=float, default=60)
     args = parser.parse_args()
 
     try:
-        questions = json.loads(args.input.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        questions = json.loads(args.input.read_text(encoding="utf-8"), object_pairs_hook=reject_duplicate_keys)
+    except (OSError, ValueError) as exc:
         parser.error(f"Cannot read input: {exc}")
     if not isinstance(questions, list):
         parser.error("Input must be a JSON array")
+
+    if args.mode == "rag":
+        if not args.kb or not args.manifest or str(args.output) == "-":
+            parser.error("rag requires --kb, --manifest and an archival output file; use web for timed operation")
+        from .rag import run_rag
+        try:
+            rows = run_rag(questions, args.kb, args.manifest, args.seconds)
+            args.output.write_text(json.dumps(rows, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+        except (ValueError, RuntimeError, OSError) as exc:
+            parser.error(str(exc))
+        return int(any(row["status"] == "ERROR" for row in rows))
 
     for index, question in enumerate(questions):
         if not isinstance(question, dict):

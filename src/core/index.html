@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXIOM | Industrial RAG</title><style>
+*{box-sizing:border-box}body{font:18px system-ui,sans-serif;background:#101827;color:#eef2fa;margin:0}main{max-width:960px;margin:32px auto;padding:20px}h1{font-size:28px}textarea,button{font:inherit}textarea{width:100%;min-height:240px;background:#1e293b;color:white;border:1px solid #53627a;border-radius:10px;padding:16px}button{background:#e8edf7;color:#17233b;border:0;border-radius:8px;padding:14px 28px;font-weight:bold;margin-top:12px}button:disabled{opacity:.5}#answer{white-space:pre-wrap;font-size:34px;font-weight:700;margin:20px 0}#status,#sources{color:#b9c6d8;overflow-wrap:anywhere}#panel{background:#1e293b;padding:20px;border-radius:10px;margin-top:18px}.error{color:#ffb4ab}
+</style></head><body><main><h1>AXIOM · Industrial RAG</h1><p>Paste câu hỏi được copy từ BTC. Chỉ giành quyền khi đáp án hợp lệ đã xuất hiện.</p>
+<label for="question">Câu hỏi BTC</label><textarea id="question" placeholder="Câu hỏi: ..."></textarea>
+<button id="go">Phân tích</button><div id="panel"><div id="status" role="status">Chưa xử lý</div><div id="answer" aria-live="polite">—</div><div id="sources"></div></div>
+<script>
+const input=document.getElementById("question"), go=document.getElementById("go"), answer=document.getElementById("answer"), status=document.getElementById("status"), sources=document.getElementById("sources");
+go.onclick=async()=>{
+ if(go.disabled)return;
+ const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join("-");
+ const start=performance.now(), cutoff=start+60000;
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),60000);
+ go.disabled=true;answer.textContent="—";sources.textContent="";status.textContent="Đang truy xuất và suy luận...";
+ const clock=setInterval(()=>{status.textContent="Đang xử lý "+((performance.now()-start)/1000).toFixed(1)+"s";},250);
+ try{
+  const response=await fetch("/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,text:input.value}),signal:controller.signal});
+  const data=await response.json();
+  if(performance.now()>=cutoff)throw new Error("Quá hạn; không chấp nhận kết quả muộn");
+  if(!response.ok||data.id!==id||data.status!=="OK"||!Array.isArray(data.choices)||!data.choices.length)throw new Error(data.reason||data.error_code||"Không có đáp án hợp lệ");
+  answer.textContent=data.question_type==="true_false"?data.answer_texts.join(" / "):data.choices.join(", ");
+  if(data.question_type!=="true_false")answer.textContent+="\n"+data.answer_texts.join("\n");
+  sources.textContent="Evidence: "+data.evidence_ids.join(", ");
+  status.textContent="Hợp lệ · "+((performance.now()-start)/1000).toFixed(2)+"s";
+ }catch(e){answer.textContent="KHÔNG CÓ ĐÁP ÁN";status.textContent=e.name==="AbortError"?"Quá hạn":e.message;}
+ finally{clearTimeout(timer);clearInterval(clock);go.disabled=false;}
+};
+</script></main></body></html>
