@@ -32,3 +32,10 @@ dist/
 *.ckpt
 *.onnx
 *.faiss
+
+# Emergency local-only artifacts
+/runtime/
+/.axiom-stage-*/
+/deployment/wheels/
+/deployment/requirements.lock
+/docker-compose.yml

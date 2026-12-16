@@ -1,0 +1,16 @@
+# EXAMPLE ONLY. Render concrete docker-compose.yml after BTC values and image digest are known.
+services:
+  axiom:
+    image: "${AXIOM_IMAGE:?immutable registry digest required}"
+    ports:
+      - "${AXIOM_BTC_PORT:?assigned port required}:8000"
+    networks:
+      default: {}
+      tunnel-net:
+        aliases:
+          - "${AXIOM_BTC_ALIAS:?assigned alias required}"
+    restart: unless-stopped
+networks:
+  tunnel-net:
+    external: true
+    name: tunnel-net

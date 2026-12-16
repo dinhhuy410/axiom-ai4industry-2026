@@ -1,0 +1,25 @@
+name: Emergency candidate verification
+on:
+  push:
+    branches: [feat/emergency-integration-2026-12-16]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install fastapi==0.115.12 uvicorn==0.34.3 httpx==0.28.1
+      - name: Targeted regression
+        run: python -B -m unittest discover -s tests -p "test_emergency*.py" -v
+      - name: Existing top-level regression
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+      - name: Verified KB handoff
+        run: |
+          python -B src/data/handoff_transfer.py unpack --package data/data_kb_handoff.zip --output /tmp/axiom-received
+          python -B -c "from src.data.kb_candidate.package import Candidate; c=Candidate('/tmp/axiom-received/data/knowledge_base_candidates/selected_candidate',verify_index=True); print('KB integrity', c.integrity); assert c.search('RS-485',3)"
