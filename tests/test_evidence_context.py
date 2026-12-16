@@ -1,3 +1,4 @@
+import json
 import unittest
 from collections import UserDict
 from pathlib import Path
@@ -89,8 +90,16 @@ class EvidenceContextTests(unittest.TestCase):
         self.assertEqual(omitted["source_references"], record["source_references"])
         self.assertEqual(omitted["lineage"], record["lineage"])
         selected = self.build([record])
-        for value in ("manual-7", "candidate", "cand-1", "offsets"):
-            self.assertIn(value, selected["context"])
+        kept = selected["selected_evidence"][0]
+        self.assertEqual(kept["source_references"], record["source_references"])
+        self.assertEqual(kept["provenance"][0]["lineage"], {"candidate": {"id": "cand-1", "signals": ["bm25", {"field": "text"}]}})
+        # Full provenance is diagnostics, not prompt text: the header carries
+        # only identity, pages and variants.
+        for value in ("manual-7", "cand-1", "offsets"):
+            self.assertNotIn(value, selected["context"])
+        header = json.loads(selected["context"].splitlines()[0][len("[Evidence "):-1])
+        self.assertEqual(header, {"source_id": "source-a", "chunk_id": "list-span",
+                                  "pages": [2, 3], "query_variants": ["stem_only"]})
 
     def test_evidence_order_uses_variant_then_rank_then_identity(self):
         records = [
@@ -173,6 +182,29 @@ class EvidenceContextTests(unittest.TestCase):
         self.assertEqual(too_small["selected_evidence"], [])
         self.assertEqual(len(too_small["omitted_evidence"]), 1)
         self.assertEqual(len(too_small["omitted_evidence"][0]["provenance"]), 2)
+
+    def test_all_evidence_omitted_by_budget_is_no_evidence(self):
+        result = self.build([evidence("a"), evidence("b", rank=2)], budget=1)
+        self.assertEqual(result["selected_evidence"], [])
+        self.assertEqual(result["context"], "")
+        self.assertEqual(result["metadata"]["evidence_status"], "no_evidence")
+        self.assertEqual(result["metadata"]["no_evidence_reason"], "token_budget_exceeded")
+        self.assertEqual(result["metadata"]["omitted_count"], 2)
+        self.assertEqual(self.build([])["metadata"]["no_evidence_reason"], "no_retrieval_results")
+        self.assertIsNone(self.build([evidence("a")])["metadata"]["no_evidence_reason"])
+
+    def test_header_size_does_not_grow_with_word_level_spans(self):
+        # Real KB records carry one span per OCR word plus source references.
+        spans = [{"bbox": [i, i, i + 5, i + 5], "native_index": i, "pdf_page": 7, "word_id": f"w{i}"}
+                 for i in range(500)]
+        record = evidence("big-span", span=spans)
+        record["source_references"] = [{"pdf_page": 8, "resource_id": "img", "sha256": "f" * 64}]
+        result = self.build([record])
+        header = result["context"].splitlines()[0]
+        self.assertLess(len(header), 200)
+        self.assertNotIn("bbox", result["context"])
+        self.assertIn('"pages":[7,8]', header)
+        self.assertEqual(result["selected_evidence"][0]["source_span"], spans)
 
     def test_single_evidence_over_budget_is_omitted_whole(self):
         record = evidence("large", text="unaltered content")

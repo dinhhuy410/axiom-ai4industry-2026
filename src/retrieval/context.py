@@ -147,19 +147,71 @@ def _expand_query_variant_lineage(record: Any, index: int) -> list[dict]:
     return occurrences
 
 
+_PAGE_KEYS = ("pdf_page", "page")
+_PAGE_LIST_KEYS = ("pdf_pages", "pages")
+
+
+def _is_page(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _collect_pages(value: Any, pages: set[int]) -> None:
+    """Collect integer page numbers from span/reference metadata of any nesting."""
+    if isinstance(value, Mapping):
+        for key in _PAGE_KEYS:
+            if _is_page(value.get(key)):
+                pages.add(value[key])
+        for key in _PAGE_LIST_KEYS:
+            if isinstance(value.get(key), list):
+                pages.update(page for page in value[key] if _is_page(page))
+        for item in value.values():
+            if isinstance(item, (Mapping, list)):
+                _collect_pages(item, pages)
+    elif isinstance(value, list):
+        for item in value:
+            _collect_pages(item, pages)
+
+
+def evidence_pages(record: Mapping) -> list[int]:
+    """Return sorted source pages found in a record and its provenance.
+
+    Pages come only from ``source_span``/``source_references``/``pdf_pages``
+    metadata supplied by the backend; nothing is inferred.
+    """
+    pages: set[int] = set()
+    items = record.get("provenance") or [record]
+    for item in items:
+        for field in ("source_span", "source_references"):
+            _collect_pages(item.get(field), pages)
+        _collect_pages({"pdf_pages": item.get("pdf_pages")}, pages)
+    return sorted(pages)
+
+
+def _header(record: Mapping) -> dict:
+    """Compact prompt header.
+
+    Full provenance (word-level spans, source references, lineage) stays in
+    ``selected_evidence``/``omitted_evidence`` diagnostics. Rendering it into the
+    prompt costs roughly 40x the chunk text on the real KB, so the header keeps
+    only what is needed to cite and trace a chunk back to its source.
+    """
+    variants = []
+    for item in record["provenance"]:
+        variant = item.get("query_variant")
+        if isinstance(variant, str) and variant not in variants:
+            variants.append(variant)
+    return {
+        "source_id": record["source_id"],
+        "chunk_id": record["chunk_id"],
+        "pages": evidence_pages(record),
+        "query_variants": variants,
+    }
+
+
 def _render(records: list[dict]) -> str:
     blocks = []
     for record in records:
-        # Carry the full JSON-compatible input record into the rendered header;
-        # projecting a fixed field list would silently drop source references or
-        # backend-specific lineage supplied by Candidate.
-        provenance = [deepcopy(item) for item in record["provenance"]]
-        header = json.dumps(
-            {"source_id": record["source_id"], "chunk_id": record["chunk_id"], "provenance": provenance},
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-        )
+        header = json.dumps(_header(record), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         blocks.append(f"[Evidence {header}]\n{record['text']}")
     return "\n\n".join(blocks)
 
@@ -175,6 +227,10 @@ def build_evidence_context(
     ``token_counter`` must be supplied by the caller (for example, the actual
     model tokenizer). Tests may inject a deterministic stub but it is not a
     model-token estimate.
+
+    ``token_budget`` bounds this evidence block only. The final prompt (system,
+    question, options, generation and retry reserve) is assembled and fitted
+    to ``n_ctx`` by the answerer (T13), which receives ``selected_evidence``.
     """
     if isinstance(token_budget, bool) or not isinstance(token_budget, int) or token_budget < 0:
         raise ValueError("token_budget must be a non-negative integer")
@@ -206,12 +262,21 @@ def build_evidence_context(
             omitted.append(skipped)
 
     context_text = _render(selected)
+    if not records:
+        status, reason = "no_evidence", "no_retrieval_results"
+    elif not selected:
+        # Every chunk was omitted by the budget: downstream must abstain rather
+        # than answer from an empty context.
+        status, reason = "no_evidence", "token_budget_exceeded"
+    else:
+        status, reason = "unknown_quality", None
     return {
         "context": context_text,
         "selected_evidence": selected,
         "omitted_evidence": omitted,
         "metadata": {
-            "evidence_status": "no_evidence" if not records else "unknown_quality",
+            "evidence_status": status,
+            "no_evidence_reason": reason,
             "token_budget": token_budget,
             "token_count": count_tokens(context_text),
             "selected_count": len(selected),

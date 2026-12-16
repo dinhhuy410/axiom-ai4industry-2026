@@ -154,6 +154,34 @@ class BM25EvidenceRetrieverTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Candidate search failed"):
             BM25EvidenceRetriever(candidate=StubCandidate(error=OSError("index unavailable"))).retrieve(question("stem"))
 
+    def test_variant_selection_searches_only_requested_queries(self):
+        q = question("stem", options={"B": "second", "A": "first"})
+        options_query = "stem\nfirst\nsecond"
+        results = {"stem": [candidate_record("s1")], options_query: [candidate_record("o1")]}
+
+        stem_only = StubCandidate(results)
+        retriever = BM25EvidenceRetriever(candidate=stem_only, variants=["stem_only"])
+        self.assertEqual(retriever.variants, ("stem_only",))
+        self.assertEqual([r["chunk_id"] for r in retriever.retrieve(q, top_k=5)], ["s1"])
+        self.assertEqual(stem_only.calls, [("stem", 5)])
+
+        options_only = StubCandidate(results)
+        result = BM25EvidenceRetriever(candidate=options_only).retrieve(q, top_k=5, variants=("stem_options",))
+        self.assertEqual([(r["chunk_id"], r["query_variant"]) for r in result], [("o1", "stem_options")])
+        self.assertEqual(options_only.calls, [(options_query, 5)])
+
+        # Selection order does not change the canonical interleaving order.
+        both = BM25EvidenceRetriever(candidate=StubCandidate(results), variants=["stem_options", "stem_only"])
+        self.assertEqual(both.variants, ("stem_only", "stem_options"))
+
+    def test_invalid_variant_selection_is_rejected(self):
+        for variants in ([], ["stem"], ["stem_only", "stem_only"], "stem_only", None):
+            with self.subTest(variants=variants), self.assertRaises(ValueError):
+                BM25EvidenceRetriever(candidate=StubCandidate(), variants=variants)
+        retriever = BM25EvidenceRetriever(candidate=StubCandidate())
+        with self.assertRaises(ValueError):
+            retriever.retrieve(question(), variants=["unknown"])
+
     def test_top_k_zero_and_invalid_questions(self):
         candidate = StubCandidate()
         retriever = BM25EvidenceRetriever(candidate=candidate)
