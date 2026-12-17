@@ -1,5 +1,6 @@
 import asyncio
 import os
+import secrets
 import threading
 import time
 import uuid
@@ -16,7 +17,31 @@ from src.core.delivery import deliver
 from src.core.rag import build_service
 
 
-def create_app(engine=None, budget=60):
+def random_choice_value(question):
+    """Choose only from parsed options; no invented evidence or model guess."""
+    labels = list(question["options"])
+    if question["question_type"] == "multiple_choice":
+        mask = 1 + secrets.randbelow((1 << len(labels)) - 1)
+        return ", ".join(label for i, label in enumerate(labels) if mask & (1 << i))
+    label = labels[secrets.randbelow(len(labels))]
+    return question["options"][label] if question["question_type"] == "true_false" else label
+
+
+def is_evidence_abstention(row):
+    diagnostics = row["diagnostics"]
+    if row["status"] != "ERROR" or row.get("choices") != [] or (diagnostics.get("thinking") or {}).get("guess"):
+        return False
+    if row.get("error_code") == "NO_EVIDENCE":
+        return True
+    return row.get("error_code") == "INVALID_CHOICE" and (
+        diagnostics.get("abstained_reason") == "insufficient_evidence"
+        or (diagnostics.get("abstained_reason") == "no_valid_evidence" and diagnostics.get("invalid_evidence_count") == 0)
+    )
+
+
+def create_app(engine=None, budget=60, random_fallback=None):
+    if random_fallback is None:
+        random_fallback = os.getenv("AXIOM_RANDOM_FALLBACK", "0") == "1"
     busy = threading.Lock()
 
     @asynccontextmanager
@@ -52,7 +77,7 @@ def create_app(engine=None, budget=60):
         start = time.monotonic()
         key = uuid.uuid4().hex
 
-        def reply(status=200, error="", answer="", sources=None, thinking=None):
+        def reply(status=200, error="", answer="", sources=None, thinking=None, answer_origin=None):
             ms = round((time.monotonic() - start) * 1000)
             return JSONResponse(
                 {
@@ -63,6 +88,7 @@ def create_app(engine=None, budget=60):
                     "sources": sources or [],
                     "elapsed_ms": ms,
                     "thinking": thinking,
+                    "answer_origin": answer_origin,
                 },
                 status_code=status,
                 headers={"Cache-Control": "no-store"},
@@ -116,6 +142,13 @@ def create_app(engine=None, budget=60):
             )
             thinking = row["diagnostics"].get("thinking")
             if row["status"] != "OK":
+                if time.monotonic() >= end:
+                    raise TimeoutError
+                if random_fallback and think != "0" and is_evidence_abstention(row):
+                    value = random_choice_value(q)
+                    if time.monotonic() >= end:
+                        raise TimeoutError
+                    return reply(answer=value, answer_origin="random_fallback")
                 return reply(error=row["error_code"], thinking=thinking)
             sources = row["diagnostics"].get("evidence_ids", [])
             if (thinking or {}).get("guess"):
@@ -133,7 +166,7 @@ def create_app(engine=None, budget=60):
             )
             if time.monotonic() >= end:
                 raise TimeoutError
-            return reply(answer=value, sources=sources, thinking=thinking)
+            return reply(answer=value, sources=sources, thinking=thinking, answer_origin="rag")
         except TimeoutError:
             return reply(error="TIMEOUT")
         except (ValueError, RuntimeError, OSError, KeyError, IndexError, TypeError):

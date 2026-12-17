@@ -21,7 +21,7 @@ button{border:none;background:#58dfbe;color:#062920;font:bold 17px system-ui;bor
 const el=s=>document.querySelector(s),q=el('#q'),btn=el('button'),fastOut=el('#fast'),a=el('#final'),check=el('#check'),state=el('#state'),src=el('#src'),timer=el('#timer')
 const messages={INVALID_QUESTION:'Kiểm tra tiền tố và các phương án.',BUSY:'Hệ thống đang bận.',TIMEOUT:'Đã hết thời gian.',NO_EVIDENCE:'Không tìm thấy bằng chứng.',INVALID_CHOICE:'Đáp án không hợp lệ.',TOO_LONG:'Câu hỏi quá dài.'}
 const secs=ms=>(ms/1000).toFixed(1).replace('.',',')+' s'
-function clear(){fastOut.textContent=a.textContent=src.textContent='—';check.dataset.warn=check.dataset.ok=false;check.textContent='';state.textContent='Chờ câu hỏi';state.dataset.error=false;timer.textContent='0,0 s'}
+function clear(){fastOut.textContent=a.textContent=src.textContent='—';check.dataset.warn=check.dataset.ok=a.dataset.warn=false;check.textContent='';state.textContent='Chờ câu hỏi';state.dataset.error=false;timer.textContent='0,0 s'}
 q.oninput=clear
 async function ask(think,end){
  const remaining=Math.floor(end-performance.now())
@@ -31,7 +31,8 @@ async function ask(think,end){
   const res=await fetch('/answer?think='+think,{method:'POST',headers:{'X-Axiom':'1','X-Axiom-Remaining-Ms':String(remaining),'Content-Type':'text/plain'},body:q.value,signal:ctrl.signal})
   const row=await res.json()
   if(performance.now()>=end||ctrl.signal.aborted)throw Error('TIMEOUT')
-  if(!res.ok||row.status!=='OK'||!row.answer||!Array.isArray(row.sources)||!row.sources.length||row.thinking?.guess)throw Error(row.error||'INVALID_CHOICE')
+  const random=row.answer_origin==='random_fallback'
+  if(!res.ok||row.status!=='OK'||!row.answer||!Array.isArray(row.sources)||row.thinking?.guess||(random?(think!==1||row.sources.length!==0):!row.sources.length))throw Error(row.error||'INVALID_CHOICE')
   return row
  }catch(err){throw Error(ctrl.signal.aborted?'TIMEOUT':err.message)}
  finally{clearTimeout(stop)}
@@ -44,12 +45,17 @@ el('form').onsubmit=async e=>{
  try{
   let fast=null
   try{fast=await ask(0,end)}
-  catch(err){if(!['INVALID_CHOICE','INFERENCE_ERROR'].includes(err.message))throw err}
+  catch(err){if(!['INVALID_CHOICE','INFERENCE_ERROR','NO_EVIDENCE'].includes(err.message))throw err}
   if(performance.now()>=end)throw Error('TIMEOUT')
   if(fast){fastOut.textContent=fast.answer;src.textContent=fast.sources.join(' · ')}
   state.textContent='Đang suy luận…'
   const slow=await ask(1,end)
   if(performance.now()>=end)throw Error('TIMEOUT')
+  if(slow.answer_origin==='random_fallback'){
+   if(fast){a.textContent=fast.answer;src.textContent=fast.sources.join(' · ');check.dataset.warn=true;check.textContent='Lượt suy luận thiếu bằng chứng; giữ đáp án RAG lượt nhanh.'}
+   else{a.textContent=slow.answer;a.dataset.warn=true;src.textContent='Không có bằng chứng';check.dataset.warn=true;check.textContent='ĐÁP ÁN NGẪU NHIÊN — không dựa trên tài liệu.'}
+   state.textContent='Xong sau '+secs(elapsed());return
+  }
   a.textContent=slow.answer;src.textContent=slow.sources.join(' · ')
   if(fast&&fast.answer===slow.answer){check.dataset.ok=true;check.textContent='Hai lượt cùng chọn '+slow.answer}
   else if(fast){check.dataset.warn=true;check.textContent='Hai lượt khác nhau. Kiểm tra bằng chứng.'}
