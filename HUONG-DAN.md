@@ -1,19 +1,19 @@
 # Hướng dẫn triển khai và nghiệm thu — AXIOM
 
-> Bản GPU chính đang ở trạng thái **CONDITIONAL_GO_PENDING_NVIDIA**. Chỉ thực hiện trên hạ tầng được BTC cấp phép. Không build lại, không sửa image, không chạy hai bản đồng thời.
+> Ứng viên GPU Random đang ở trạng thái **READY_CANDIDATE_PENDING_BTC_PERMISSION_AND_NVIDIA**. Chỉ dùng sau khi BTC cho phép cập nhật. Chỉ thực hiện trên hạ tầng được BTC cấp phép. Không build lại, không sửa image, không chạy hai bản đồng thời.
 
 [← Tổng quan dự án](README.md)
 
 ## 1. Điều kiện trước khi chạy
 
-- Quyền đọc GitHub private; Linux amd64, Docker Engine và Compose v2.
+- GitHub public; Linux amd64, Docker Engine và Compose v2.
 - NVIDIA driver / Container Toolkit tương thích CUDA 12.6; GPU compute capability 8.0/8.6/8.9/9.0.
 - BTC cấp mạng ngoài `tunnel-net`, GPU ID và gateway; port 9006 trống.
 - Giữ gateway truy cập UI, chặn Internet đi ra trên cả default network và tunnel-net khi suy luận. Không đưa token vào Compose hoặc log.
 
 ## 2. Pull và khởi động GPU
 
-Tại bản clone sạch của `main`:
+Tại bản clone sạch của `release/gpu-v2-random`:
 
 ```bash
 sha256sum -c SHA256SUMS.txt --quiet
@@ -31,7 +31,7 @@ curl -fsS http://127.0.0.1:9006/health
 **Image chính đã ghim:**
 
 ```text
-docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92
+docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:8c1a2120285119704dd7a57a18888df40d11f78ac3a994b74a367e36f22635ba
 ```
 
 ## 3. Checklist nghiệm thu trên máy BTC
@@ -44,9 +44,11 @@ docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627
 - [ ] Kiểm tra khôi phục và phương án CPU khi BTC cho phép.
 - [ ] Ghi xác nhận tiếp nhận và quyết định cuối cùng của BTC.
 
-Ví dụ câu tự tạo: “RS-485 sử dụng tín hiệu vi sai. Đúng hay sai?” Mong đợi Đúng và có bằng chứng từ KB. Không dùng câu này thay cho benchmark. Khi thiếu nguồn, BUSY hoặc TIMEOUT, không lấy kết quả lỗi làm đáp án. `/health` chỉ phản ánh tình trạng web, không thay thế kiểm thử suy luận.
+Ví dụ câu tự tạo: “RS-485 sử dụng tín hiệu vi sai. Đúng hay sai?” Mong đợi Đúng và có bằng chứng từ KB. Không dùng câu này thay cho benchmark. Khi thiếu nguồn, UI hiển thị random có cảnh báo, không có bằng chứng; giữ RAG hợp lệ nếu có. BUSY/TIMEOUT/lỗi GPU vẫn báo lỗi. `/health` chỉ phản ánh tình trạng web, không thay thế kiểm thử suy luận.
 
-## 4. CPU dự phòng / rollback
+## 4. GPU gốc / CPU dự phòng
+
+Rollback GPU gốc bằng `compose.gpu-final.yaml` thay cho `compose.cpu.yaml` trong hai lệnh pull/up dưới đây. Chỉ dùng một bản.
 
 Chỉ chuyển khi BTC cho phép. Dừng GPU trước, giữ cùng project, cổng và alias:
 
@@ -73,9 +75,11 @@ docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:cc8a4a378b163903fece38e03c2012
 | [compose.cpu.yaml](compose.cpu.yaml) | CPU fallback |
 | [deployment/manifest.json](deployment/manifest.json) | Digest, config ID và trạng thái GPU |
 | [deployment/manifest.cpu.json](deployment/manifest.cpu.json) | Manifest CPU |
-| [deployment/gpu-image-inventory.json](deployment/gpu-image-inventory.json) | Inventory app / KB / model |
+| [deployment/gpu-image-inventory.json](deployment/gpu-image-inventory.json) | Inventory đã kiểm của GPU gốc (lịch sử) |
 | [app-sha256.json](app-sha256.json) | Hash source ứng dụng |
 | [SHA256SUMS.txt](SHA256SUMS.txt) | Checksum repo |
 | [licenses/](licenses/) | Notices và nguồn giấy phép |
+
+[Inventory kỳ vọng ứng viên](deployment/random-candidate.json); chưa tái kiểm đủ 39 file.
 
 Không cài wheel CPU vào image CUDA. Cần hoàn tất đối chiếu nghĩa vụ giấy phép phân phối binary. Chưa nghiệm thu NVIDIA, accuracy, latency, recovery, offline trên máy BTC.

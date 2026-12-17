@@ -1,0 +1,23 @@
+{
+  "tag": "docker.io/dinhhuy04/axiom-ai4industry-2026:v2-gpu-final",
+  "digest": "sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92",
+  "config": "sha256:6018a66924cd2f70e8b5830047b26f6ad0eaf1eb48ff3a9a15c8518daddde8cc",
+  "layers": 19,
+  "platform": "linux/amd64",
+  "base_cpu_commit": "88a7436370ec537ebe7be921217209cd73df819c",
+  "base_cpu_digest": "sha256:cc8a4a378b163903fece38e03c2012be438b75fe71f743c5e3dd4965952341f8",
+  "previous_main": "0d3724fee3df94cbd3b44ecc23efaa07c4a5e8b5",
+  "hotfix_archive_sha256": "1219e2acd862283b98aa8a162b3306aaca838240cfdd4d5e3fd729db059d63a4",
+  "source_files": 28,
+  "kb_files": 10,
+  "app_files": 39,
+  "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "image_inventory_verified": true,
+  "gpu_offload": "PENDING_NVIDIA",
+  "btc_acceptance": "PENDING",
+  "status": "CONDITIONAL_GO_PENDING_NVIDIA",
+  "port": 9006,
+  "container_port": 8000,
+  "alias": "axiom-ai4i-9006",
+  "network": "tunnel-net"
+}

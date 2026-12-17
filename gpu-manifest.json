@@ -1,5 +1,5 @@
 {
-  "base": "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:cc8a4a378b163903fece38e03c2012be438b75fe71f743c5e3dd4965952341f8",
+  "base": "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92",
   "product_sha256": "16932cbbaecf02b230f089967ff98301088ec5b051aa09f9f79830fa42ed8947",
   "cuda_pins": {
     "12.6.3-devel-ubuntu24.04": "sha256:badf6c452e8b1efea49d0bb956bef78adcf60e7f87ac77333208205f00ac9ade",
@@ -8,8 +8,8 @@
   },
   "expected": {
     "model.json": "33c1abe6563bc4e29cd855b0153c4f88db958fcb4bf556d6d306c641f4ef7252",
-    "web.py": "0d43ff77be5ff505ea032321340e144c69e70735615384e1db088b7b7105cdd7",
-    "index.html": "dea9e499ab74a8dcf172fb6eb2a5b212f89879a9eebfd6857bb5240d9c985f5b",
+    "web.py": "78a370ca04f802ff0ee6979f03bce48893ab1563c4ab2e8f154b81d829e10942",
+    "index.html": "896c69c18ffffd1697393582038fd5bf0bc5e44c902813d91de5166f4f80d1a7",
     "btc.py": "662feea82021977359f7d16c52c68eaa80f9dd2b68682252f293e5c2b17ac5fd",
     "web-requirements.txt": "2cd61f65648d723d24d523a974579e331cfea850bcd48ee21b82df3543744af6",
     "src/core/runner.py": "515cad399363b840b1a672cfd505d135516cbc399b66503485090a4a4a3d73d5",
@@ -49,10 +49,10 @@
   },
   "model": "Qwen3-4B Q4_K_M",
   "backend": "llama-cpp-python 0.3.18 CUDA",
-  "registry_digest": "sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92",
+  "registry_digest": "sha256:8c1a2120285119704dd7a57a18888df40d11f78ac3a994b74a367e36f22635ba",
   "approved": false,
-  "variant": "gpu-v2-hf",
-  "status": "CONDITIONAL_GO_PENDING_NVIDIA",
+  "variant": "gpu-v2-random",
+  "status": "READY_CANDIDATE_PENDING_BTC_PERMISSION_AND_NVIDIA",
   "runtime": {
     "max_turn_ms": 60000,
     "top_k": 7,
@@ -60,14 +60,12 @@
     "evidence_tokens": 1600,
     "gpu_layers": -1,
     "allow_prior": false,
-    "thinking": "all"
+    "thinking": "all",
+    "random_fallback": true
   },
   "overlay": [
-    "src/core/rag.py",
-    "src/inference/local_llm.py",
-    "src/inference/cuda_guard.py",
-    "index.html",
-    "web.py"
+    "web.py",
+    "index.html"
   ],
-  "config_id": "sha256:6018a66924cd2f70e8b5830047b26f6ad0eaf1eb48ff3a9a15c8518daddde8cc"
+  "config_id": "sha256:e83f0f1345df56d9d222a0d69988de0c6b1470ade68cdd0a1e1e6f0484420a0f"
 }
