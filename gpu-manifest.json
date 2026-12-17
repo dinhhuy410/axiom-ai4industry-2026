@@ -52,7 +52,7 @@
   "registry_digest": "sha256:8c1a2120285119704dd7a57a18888df40d11f78ac3a994b74a367e36f22635ba",
   "approved": false,
   "variant": "gpu-v2-random",
-  "status": "READY_CANDIDATE_PENDING_BTC_PERMISSION_AND_NVIDIA",
+  "status": "INTERNAL_CONDITIONAL_GO_PENDING_BTC_PERMISSION_AND_NVIDIA",
   "runtime": {
     "max_turn_ms": 60000,
     "top_k": 7,
@@ -67,5 +67,6 @@
     "web.py",
     "index.html"
   ],
-  "config_id": "sha256:e83f0f1345df56d9d222a0d69988de0c6b1470ade68cdd0a1e1e6f0484420a0f"
+  "config_id": "sha256:e83f0f1345df56d9d222a0d69988de0c6b1470ade68cdd0a1e1e6f0484420a0f",
+  "internal_decision": "HUY_CONDITIONAL_GO"
 }

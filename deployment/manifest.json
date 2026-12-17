@@ -15,7 +15,7 @@
   "image_inventory_verified": false,
   "gpu_offload": "PENDING_NVIDIA",
   "btc_acceptance": "PENDING",
-  "status": "READY_CANDIDATE_PENDING_BTC_PERMISSION_AND_NVIDIA",
+  "status": "INTERNAL_CONDITIONAL_GO_PENDING_BTC_PERMISSION_AND_NVIDIA",
   "port": 9006,
   "container_port": 8000,
   "alias": "axiom-ai4i-9006",
@@ -29,5 +29,6 @@
   ],
   "expected_inventory": "deployment/random-candidate.json",
   "registry_verification": "USER_REPORTED_MATCH",
-  "btc_permission": "PENDING"
+  "btc_permission": "PENDING",
+  "internal_decision": "HUY_CONDITIONAL_GO"
 }

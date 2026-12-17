@@ -1,5 +1,5 @@
 {
-  "status": "EXPERIMENTAL_PENDING_BTC_PERMISSION_AND_NVIDIA",
+  "status": "INTERNAL_CONDITIONAL_GO_PENDING_BTC_PERMISSION_AND_NVIDIA",
   "base_commit": "677174c6edb349b7c547d25cea4a0f4ff219c51e",
   "base_image": "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92",
   "tag": "dinhhuy04/axiom-ai4industry-2026:v2-gpu-random",
@@ -55,5 +55,6 @@
   "full_inventory_reverified": false,
   "btc_permission": "PENDING",
   "nvidia_acceptance": "PENDING",
-  "source_commit": "51db5af260f96dd498c01dcec5fd16c09393a632"
+  "source_commit": "51db5af260f96dd498c01dcec5fd16c09393a632",
+  "internal_decision": "HUY_CONDITIONAL_GO"
 }

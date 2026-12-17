@@ -1,8 +1,3 @@
-> [!WARNING]
-> Nhánh thử nghiệm Random Fallback. Chưa được BTC phê duyệt cập nhật, image mới đã build/push và config ID khớp theo log của Huy. Không dùng để nộp hoặc thi khi chưa được phép. Trên nhánh ứng viên này, compose.yaml ghim GPU Random; main vẫn là bản GPU gốc đã nộp. xem [manifest ứng viên](deployment/random-candidate.json) để xác minh source mới. File [compose.random.yaml](compose.random.yaml) ghim image ứng viên đã push; chỉ chạy khi BTC cho phép. Không chạy cùng bản chính. Chưa xác minh lại toàn bộ inventory hoặc nghiệm thu NVIDIA. Nếu cần build lại ứng viên, chỉ dùng Dockerfile.random.
->
-> Khi bật AXIOM_RANDOM_FALLBACK=1: chỉ random ở lượt suy luận cuối hoặc API không chỉ định think=0 khi thiếu bằng chứng, đánh dấu answer_origin=random_fallback, không gắn nguồn giả, giữ đáp án RAG lượt nhanh nếu có. Không random khi lỗi GPU, timeout, retrieval lỗi, output sai định dạng. Tắt flag để quay lại strict evidence. Multi-select chọn đều trong các tập không rỗng (chấm exact-match chưa được BTC xác nhận).
-
 <div align="center">
 
 # TEAM AXIOM
@@ -18,22 +13,23 @@ Qwen3-4B · BM25 · NVIDIA CUDA · Docker Compose
 </div>
 
 > [!IMPORTANT]
-> **Ứng viên: GPU Random — READY_CANDIDATE_PENDING_BTC_PERMISSION_AND_NVIDIA.** Build và registry khớp theo log Huy, hai checksum file thay đổi đã kiểm tra; chưa nghiệm thu NVIDIA hoặc tái kiểm đủ inventory. GPU gốc và CPU được bảo toàn. Không chạy hai bản đồng thời.
+> **GPU Random — bản chính do trưởng nhóm chọn (CONDITIONAL_GO).** Bản cập nhật sau hạn đang đề nghị BTC chấp thuận; chưa được xác nhận phép sử dụng hay nghiệm thu NVIDIA. Build và registry khớp theo log Huy, hai checksum file thay đổi đã kiểm tra; chưa tái kiểm toàn bộ inventory. GPU gốc và CPU được bảo toàn. Chỉ triển khai khi BTC chấp thuận. Không chạy đồng thời các bản.
 
 ## 01 — Bản bàn giao
 
 | | GPU — bản chính | CPU — dự phòng |
 |---|---|---|
-| Nhánh | `release/gpu-v2-random` (chờ BTC) | `release/cpu6-16b` |
+| Nhánh | `main`, `release/gpu-v2-random` | `release/cpu6-16b` |
 | Docker tag | `v2-gpu-random` | `cpu6-16b` |
 | Cấu hình | [compose.yaml](compose.yaml) | [compose.cpu.yaml](compose.cpu.yaml) |
 | Manifest | [GPU](deployment/manifest.json) | [CPU](deployment/manifest.cpu.json) |
-| Trạng thái | Chờ BTC nghiệm thu NVIDIA | Bản đã đóng băng |
+| Trạng thái | Chờ BTC chấp thuận và nghiệm thu NVIDIA | Bản đã đóng băng |
 
 - **Model:** Qwen3-4B Q4_K_M (4B tham số, Apache-2.0); model và KB giữ nguyên.
 - **Suy luận:** llama-cpp-python 0.3.18, CUDA 12.6.3 cho GPU; RAG chạy cục bộ, không gọi cloud AI.
 - **Ngân sách:** hai lượt dùng chung 60 giây; không dùng LLM-prior; random có cảnh báo chỉ khi thiếu bằng chứng; fail closed nếu không xác minh GPU offload.
-- **Release kỹ thuật bất biến:** [`1c82d38`](https://github.com/dinhhuy410/axiom-ai4industry-2026/commit/1c82d387c210fd197785acd856e4d1c37cbc0588). Đây là GPU gốc. Ứng viên random dùng digest mới; [Compose rollback GPU gốc](compose.gpu-final.yaml).
+- **Random Fallback:** chỉ khi thiếu bằng chứng ở lượt cuối; giữ đáp án RAG lượt nhanh nếu có. Không gắn nguồn giả, không random khi timeout/lỗi hệ thống. Multi-select chọn đều tập không rỗng; cách chấm chưa được BTC xác nhận.
+- **Release kỹ thuật bất biến:** [`1c82d38`](https://github.com/dinhhuy410/axiom-ai4industry-2026/commit/1c82d387c210fd197785acd856e4d1c37cbc0588). Đây là GPU gốc. Bản random dùng digest mới; [Compose rollback GPU gốc](compose.gpu-final.yaml).
 
 <a id="trien-khai"></a>
 
@@ -42,7 +38,7 @@ Qwen3-4B · BM25 · NVIDIA CUDA · Docker Compose
 **Chỉ chạy sau khi BTC cho phép. Pull-only — không build lại, không tải thêm model hoặc KB.** Repo public, Linux amd64, Docker Engine/Compose v2, NVIDIA driver và Container Toolkit tương thích CUDA 12.6, GPU compute capability 8.0/8.6/8.9/9.0. BTC cấp mạng ngoài `tunnel-net` và GPU_ID (mặc định 0); cổng 9006 phải trống.
 
 ```bash
-git clone --single-branch --branch release/gpu-v2-random https://github.com/dinhhuy410/axiom-ai4industry-2026.git
+git clone --single-branch --branch main https://github.com/dinhhuy410/axiom-ai4industry-2026.git
 cd axiom-ai4industry-2026
 sha256sum -c SHA256SUMS.txt --quiet
 docker network inspect tunnel-net

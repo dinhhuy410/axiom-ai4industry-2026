@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai và nghiệm thu — AXIOM
 
-> Ứng viên GPU Random đang ở trạng thái **READY_CANDIDATE_PENDING_BTC_PERMISSION_AND_NVIDIA**. Chỉ dùng sau khi BTC cho phép cập nhật. Chỉ thực hiện trên hạ tầng được BTC cấp phép. Không build lại, không sửa image, không chạy hai bản đồng thời.
+> GPU Random đã được trưởng nhóm chọn làm bản chính nội bộ (**CONDITIONAL_GO**); BTC chưa xác nhận cập nhật sau hạn hoặc nghiệm thu NVIDIA. Chỉ dùng sau khi BTC cho phép cập nhật. Chỉ thực hiện trên hạ tầng được BTC cấp phép. Không build lại, không sửa image, không chạy hai bản đồng thời.
 
 [← Tổng quan dự án](README.md)
 
@@ -13,7 +13,7 @@
 
 ## 2. Pull và khởi động GPU
 
-Tại bản clone sạch của `release/gpu-v2-random`:
+Tại bản clone sạch của `main`:
 
 ```bash
 sha256sum -c SHA256SUMS.txt --quiet
