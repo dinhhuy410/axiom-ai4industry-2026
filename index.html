@@ -7,7 +7,7 @@ main{max-width:1060px;margin:auto;padding:5vh 5vw}header,footer{display:flex;ali
 header{padding-bottom:22px;border-bottom:1px solid #32414d}b{letter-spacing:.14em;font-size:21px}b:before{content:'▲';color:#51dfbf;margin-right:10px}
 small,footer,label{color:#adc0ce}h1{font-size:clamp(24px,4vw,38px);margin:30px 0 20px}section{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
 textarea,article{border:1px solid #374b59;border-radius:16px;padding:20px;background:#112330;color:inherit;display:block;width:100%}textarea{margin:9px 0 16px;min-height:265px;resize:vertical;font:inherit}textarea:focus{outline:2px solid #58dbbc}textarea::placeholder{color:#8aa4b6}
-button{border:none;background:#58dfbe;color:#062920;font:bold 17px system-ui;border-radius:12px;padding:16px;width:100%;cursor:pointer}button:disabled{opacity:.6;cursor:wait}article{display:flex;flex-direction:column;min-width:0}output{font-weight:750;font-size:clamp(48px,6vw,78px);color:#68eccb;margin:auto 0;overflow-wrap:anywhere}p{margin:8px 0 18px}#src{font:13px/1.55 monospace;overflow-wrap:anywhere;max-height:132px;overflow:auto;margin-top:8px}footer{margin:24px 0;font-size:14px}#state[data-error=true]{color:#ffb792}
+button{border:none;background:#58dfbe;color:#062920;font:bold 17px system-ui;border-radius:12px;padding:16px;width:100%;cursor:pointer}button:disabled{opacity:.6;cursor:wait}article{display:flex;flex-direction:column;min-width:0}output{font-weight:750;font-size:clamp(44px,5.5vw,70px);color:#68eccb;margin:2px 0 10px;overflow-wrap:anywhere}#fast{font-size:clamp(28px,3.4vw,42px);color:#b9cbd8}#check[data-ok=true]{color:#68eccb}p{margin:8px 0 18px}#src{font:13px/1.55 monospace;overflow-wrap:anywhere;max-height:132px;overflow:auto;margin-top:8px}footer{margin:24px 0;font-size:14px}#state[data-error=true],#check[data-warn=true]{color:#ffb792}output[data-warn=true]{color:#ffc46b}#check{margin:0 0 14px;font-weight:600}
 @media(max-width:680px){section{grid-template-columns:1fr}textarea{min-height:175px}main{padding-top:20px}article{min-height:190px}}
 </style>
 <main><header><b>AXIOM</b><small>Industrial RAG · Qwen3-4B</small></header>
@@ -15,26 +15,49 @@ button{border:none;background:#58dfbe;color:#062920;font:bold 17px system-ui;bor
 <form><label for="q">Dán nguyên văn từ hệ thống BTC</label>
 <textarea id="q" required spellcheck="false" placeholder="Câu hỏi: …&#10;Đáp án:&#10;A. …&#10;B. …&#10;C. …&#10;D. …"></textarea>
 <button>Phân tích câu hỏi</button></form>
-<article aria-live="polite"><small>ĐÁP ÁN</small><output>—</output><p id="state">Chờ câu hỏi</p><small>Nguồn bằng chứng</small><div id="src">—</div></article>
-</section><footer><span>Chỉ giành quyền khi đã có đáp án hợp lệ.</span><strong id="timer">0,0 s</strong></footer></main>
+<article aria-live="polite"><small>NHANH (tạm)</small><output id="fast">—</output><small>SUY LUẬN (đáp án cuối)</small><output id="final">—</output><p id="check"></p><p id="state">Chờ câu hỏi</p><small>Nguồn bằng chứng</small><div id="src">—</div></article>
+</section><footer><span>Hai lượt dùng chung 60 giây. Kết quả trùng nhau vẫn có thể sai.</span><strong id="timer">0,0 s</strong></footer></main>
 <script>
-const el=s=>document.querySelector(s),q=el('#q'),btn=el('button'),a=el('output'),state=el('#state'),src=el('#src'),timer=el('#timer')
+const el=s=>document.querySelector(s),q=el('#q'),btn=el('button'),fastOut=el('#fast'),a=el('#final'),check=el('#check'),state=el('#state'),src=el('#src'),timer=el('#timer')
 const messages={INVALID_QUESTION:'Kiểm tra tiền tố và các phương án.',BUSY:'Hệ thống đang bận.',TIMEOUT:'Đã hết thời gian.',NO_EVIDENCE:'Không tìm thấy bằng chứng.',INVALID_CHOICE:'Đáp án không hợp lệ.',TOO_LONG:'Câu hỏi quá dài.'}
-function clear(){a.textContent=src.textContent='—';state.textContent='Chờ câu hỏi';state.dataset.error=false;timer.textContent='0,0 s'}
+const secs=ms=>(ms/1000).toFixed(1).replace('.',',')+' s'
+function clear(){fastOut.textContent=a.textContent=src.textContent='—';check.dataset.warn=check.dataset.ok=false;check.textContent='';state.textContent='Chờ câu hỏi';state.dataset.error=false;timer.textContent='0,0 s'}
 q.oninput=clear
+async function ask(think,end){
+ const remaining=Math.floor(end-performance.now())
+ if(remaining<=0)throw Error('TIMEOUT')
+ const ctrl=new AbortController(),stop=setTimeout(()=>ctrl.abort(),remaining)
+ try{
+  const res=await fetch('/answer?think='+think,{method:'POST',headers:{'X-Axiom':'1','X-Axiom-Remaining-Ms':String(remaining),'Content-Type':'text/plain'},body:q.value,signal:ctrl.signal})
+  const row=await res.json()
+  if(performance.now()>=end||ctrl.signal.aborted)throw Error('TIMEOUT')
+  if(!res.ok||row.status!=='OK'||!row.answer||!Array.isArray(row.sources)||!row.sources.length||row.thinking?.guess)throw Error(row.error||'INVALID_CHOICE')
+  return row
+ }catch(err){throw Error(ctrl.signal.aborted?'TIMEOUT':err.message)}
+ finally{clearTimeout(stop)}
+}
 el('form').onsubmit=async e=>{
  e.preventDefault();if(btn.disabled)return
- clear();btn.disabled=q.readOnly=true;state.textContent='Đang tìm bằng chứng và suy luận…'
- const start=performance.now(),ctrl=new AbortController(),elapsed=()=>performance.now()-start
- const tick=()=>timer.textContent=(elapsed()/1000).toFixed(1).replace('.',',')+' s'
- const watch=setInterval(tick,100),stop=setTimeout(()=>ctrl.abort(),60000)
+ const start=performance.now(),end=start+60000,elapsed=()=>performance.now()-start
+ const tick=()=>timer.textContent=secs(elapsed()),watch=setInterval(tick,100)
+ clear();btn.disabled=q.readOnly=true;state.textContent='Đang tìm đáp án nhanh…'
  try{
-  const res=await fetch('/answer',{method:'POST',headers:{'X-Axiom':'1','Content-Type':'text/plain'},body:q.value,signal:ctrl.signal})
-  const row=await res.json()
-  if(!res.ok||row.status!=='OK'||!row.answer||!row.sources.length)throw Error(row.error)
-  if(elapsed()>=60000)throw Error('TIMEOUT')
-  a.textContent=row.answer;src.textContent=row.sources.join(' · ');state.textContent='Đã có kết quả'
- }catch(err){state.dataset.error=true;state.textContent=messages[ctrl.signal.aborted||elapsed()>=60000?'TIMEOUT':err.message]||'Không có kết quả hợp lệ.'}
- finally{clearTimeout(stop);clearInterval(watch);tick();btn.disabled=q.readOnly=false;q.focus();q.select()}
+  let fast=null
+  try{fast=await ask(0,end)}
+  catch(err){if(!['INVALID_CHOICE','INFERENCE_ERROR'].includes(err.message))throw err}
+  if(performance.now()>=end)throw Error('TIMEOUT')
+  if(fast){fastOut.textContent=fast.answer;src.textContent=fast.sources.join(' · ')}
+  state.textContent='Đang suy luận…'
+  const slow=await ask(1,end)
+  if(performance.now()>=end)throw Error('TIMEOUT')
+  a.textContent=slow.answer;src.textContent=slow.sources.join(' · ')
+  if(fast&&fast.answer===slow.answer){check.dataset.ok=true;check.textContent='Hai lượt cùng chọn '+slow.answer}
+  else if(fast){check.dataset.warn=true;check.textContent='Hai lượt khác nhau. Kiểm tra bằng chứng.'}
+  state.textContent='Xong sau '+secs(elapsed())
+ }catch(err){
+  state.dataset.error=true;state.textContent=messages[err.message]||'Không có kết quả hợp lệ.'
+  if(fastOut.textContent!=='—')check.textContent='Chỉ có kết quả tạm thời.'
+ }
+ finally{clearInterval(watch);tick();btn.disabled=q.readOnly=false;q.focus();q.select()}
 }
 </script></html>

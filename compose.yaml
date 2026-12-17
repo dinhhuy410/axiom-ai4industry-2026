@@ -1,6 +1,6 @@
 services:
   axiom:
-    image: "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:cc8a4a378b163903fece38e03c2012be438b75fe71f743c5e3dd4965952341f8"
+    image: "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92"
     platform: linux/amd64
     container_name: axiom-ai4i-9006
     restart: unless-stopped

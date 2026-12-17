@@ -241,7 +241,9 @@ class LocalLLMAnswerer:
                 model_path=str(model_path),
                 n_ctx=self.n_ctx,
                 n_gpu_layers=self.n_gpu_layers,
-                verbose=False,
+                # Flash attention is opt-in (AXIOM_FLASH_ATTN=1): measured 0-9% faster on an RTX 4060, not worth the variance.
+                flash_attn=os.getenv("AXIOM_FLASH_ATTN", "0") == "1",
+                verbose=True,
             )
         except Exception as exc:
             raise RuntimeError(f"Failed to load local LLM from '{model_path}': {exc}") from exc

@@ -1,0 +1,33 @@
+# AXIOM GPU candidate, layered on the submitted cpu6-16b image (which already holds the KB and model).
+# See gpu-manifest.json for the exact overlay.
+# Targets: Ampere 8.0/8.6 (A100, A6000, A40), Ada 8.9 (L40S, L4, RTX 40xx), Hopper 9.0 (H100).
+# Verify compatibility on the selected NVIDIA host.
+
+# 1. Build llama-cpp-python 0.3.18 with CUDA.
+FROM nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:badf6c452e8b1efea49d0bb956bef78adcf60e7f87ac77333208205f00ac9ade AS wheels
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev build-essential cmake ninja-build git \
+    && rm -rf /var/lib/apt/lists/*
+# Link against the driver stub at build time; the real libcuda.so.1 comes from the host driver at runtime.
+RUN ln -s /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/lib64/stubs/libcuda.so.1
+ENV LD_LIBRARY_PATH=/usr/local/cuda/lib64/stubs \
+    CMAKE_ARGS="-DGGML_CUDA=on -DGGML_NATIVE=OFF -DCMAKE_CUDA_ARCHITECTURES=80-real;86-real;89-real;90-real" \
+    CMAKE_BUILD_PARALLEL_LEVEL=8
+RUN echo 'llama_cpp_python==0.3.18 --hash=sha256:56e060193a4b54fb19ad80f7067a688c259c0224ca027efdfc97ab8a91b2b43d' > /tmp/source.lock && python3 -m pip wheel --require-hashes --no-binary=llama-cpp-python --no-cache-dir --no-deps --wheel-dir=/wheels -r /tmp/source.lock
+
+# 2. CUDA runtime libraries needed by the wheel (cudart + cuBLAS).
+FROM nvidia/cuda:12.6.3-runtime-ubuntu24.04@sha256:2c8193530ecc423e0f123d0c85b68a15d1395adcddabfc943e2523dbfde172e1 AS cudart
+RUN mkdir /runtime && cp -L /usr/local/cuda/lib64/libcudart.so.12 /usr/local/cuda/lib64/libcublas.so.12 /usr/local/cuda/lib64/libcublasLt.so.12 /runtime/
+
+# 3. Final image: submitted image + CUDA wheel + GPU rag.py (thinking pass) + web.py/index.html (two-phase answer).
+FROM docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:cc8a4a378b163903fece38e03c2012be438b75fe71f743c5e3dd4965952341f8
+USER root
+COPY --from=cudart /runtime/ /opt/cuda/lib/
+RUN --mount=type=bind,from=wheels,source=/wheels,target=/wheels python -m pip install --no-cache-dir --no-deps --force-reinstall /wheels/llama_cpp_python-*.whl
+COPY src/inference/cuda_guard.py /app/src/inference/cuda_guard.py
+COPY src/core/rag.py /app/src/core/rag.py
+COPY src/inference/local_llm.py /app/src/inference/local_llm.py
+COPY web.py index.html /app/
+ENV LD_LIBRARY_PATH=/opt/cuda/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64 \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    AXIOM_GPU_LAYERS=-1
+USER 10001:10001

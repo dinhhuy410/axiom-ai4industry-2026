@@ -1,5 +1,7 @@
 """Candidate local entry point. Load optional dependencies in the child only."""
 
+import os
+import re
 import sys
 import threading
 import time
@@ -36,18 +38,132 @@ class CheckedChat:
         return self.model.create_chat_completion(**kwargs)
 
 
+# Wording Qwen documents for ending a thinking budget early.
+_FORCE_ANSWER = (
+    "\n\nConsidering the limited time by the user, I have to give the solution "
+    "based on the thinking directly now.\n"
+)
+_CALC_HINT = re.compile(
+    r"(?i)(tính|bằng bao nhiêu|xấp xỉ|tỷ số|tỉ số|"
+    r"\d[\d.,]*\s*(?:k|m|g|µ|μ|u|n)?(?:bit|bps|baud|byte|b/s|hz|s|m|v|a|Ω|ohm|db|%)\b)"
+)
+
+
+def needs_calculation(question):
+    text = question.get("stem", "") + "\n" + "\n".join(question.get("options", {}).values())
+    return bool(_CALC_HINT.search(text))
+
+
+class ThinkingChat:
+    """Optional Qwen3 thinking pass with a token and time cap, then a short greedy answer.
+
+    The answerer only reads choices[0].message.content, so the reply keeps that shape.
+    Retries (more than one user turn) and questions without thinking use the plain path.
+    """
+
+    def __init__(self, model, plain, think_formatter, limit, mode, tokens, seconds, temperature=0.6):
+        self.model = model
+        self.plain = plain
+        self.formatter = think_formatter
+        self.limit = limit
+        self.mode = mode
+        self.tokens = tokens
+        self.seconds = seconds
+        self.temperature = temperature
+        self.enabled = False
+        self.last = None
+
+    def select(self, question):
+        flag = question.get("think")
+        if flag is None:
+            flag = self.mode == "all" or (self.mode == "calc" and needs_calculation(question))
+        self.enabled = bool(flag) and self.tokens > 0
+        self.last = {"used": False}
+
+    def create_chat_completion(self, **kwargs):
+        messages = kwargs["messages"]
+        if not self.enabled or len(messages) != 2:
+            return self.plain.create_chat_completion(**kwargs)
+        from llama_cpp import StoppingCriteriaList
+
+        answer_tokens = kwargs["max_tokens"]
+        prompt = self.formatter(messages=messages).prompt
+        used = len(self.model.tokenize(prompt.encode("utf8"), add_bos=True, special=True))
+        room = self.limit - used - answer_tokens - 96
+        budget = min(self.tokens, room)
+        if budget < 128:
+            return self.plain.create_chat_completion(**kwargs)
+
+        started = time.monotonic()
+        deadline = started + self.seconds
+        state = {"timed_out": False}
+
+        def out_of_time(input_ids, logits):
+            if time.monotonic() >= deadline:
+                state["timed_out"] = True
+                return True
+            return False
+
+        first = self.model.create_completion(
+            prompt,
+            max_tokens=budget,
+            temperature=self.temperature,
+            top_p=0.95,
+            top_k=20,
+            min_p=0.0,
+            repeat_penalty=1.0,
+            seed=1234,
+            stop=["</think>"],
+            stopping_criteria=StoppingCriteriaList([out_of_time]),
+        )
+        thought = first["choices"][0]["text"]
+        finished = first["choices"][0]["finish_reason"] == "stop" and not state["timed_out"]
+        closing = "</think>\n\n" if finished else _FORCE_ANSWER + "</think>\n\n"
+        second = self.model.create_completion(
+            prompt + thought + closing,
+            max_tokens=answer_tokens,
+            temperature=0.0,
+            stop=["<|im_end|>"],
+        )
+        content = second["choices"][0]["text"].strip()
+        self.last = {
+            "used": True,
+            "think_tokens": first["usage"]["completion_tokens"],
+            "think_ms": round((time.monotonic() - started) * 1000),
+            "forced": not finished,
+            "raw": content[:64],
+        }
+        return {"choices": [{"message": {"role": "assistant", "content": content}}]}
+
+
 def build_service(kb, manifest):
     sys.addaudithook(block_network)
     from llama_cpp.llama_chat_format import Jinja2ChatFormatter
     from src.data.kb_candidate.package import Candidate
-    from src.inference.grounded_mcq import GroundedMCQAnswerer, validate_evidence_chunks
+    from src.inference.grounded_mcq import (
+        GroundedMCQAnswerer,
+        validate_evidence_chunks,
+    )
     from src.inference.local_llm import LocalLLMAnswerer
     from src.retrieval.context import build_evidence_context
     from src.retrieval.evidence import BM25EvidenceRetriever
 
     adapter = BM25EvidenceRetriever(candidate=Candidate(kb))
-    settings = {"manifest_path": manifest, "n_ctx": 4096, "n_gpu_layers": 0}
-    model = LocalLLMAnswerer(verify_checksum=True, **settings).load()
+    # CUDA is mandatory for this image.
+    gpu_layers = int(os.getenv("AXIOM_GPU_LAYERS", "-1"))
+    n_ctx = int(os.getenv("AXIOM_N_CTX", "8192"))
+    top_k = int(os.getenv("AXIOM_TOP_K", "7"))
+    evidence_tokens = int(os.getenv("AXIOM_EVIDENCE_TOKENS", "1600"))
+    # all: every question gets a capped reasoning pass.
+    think_mode = os.getenv("AXIOM_THINK", "all")
+    if think_mode not in {"off", "calc", "all"}:
+        raise RuntimeError("AXIOM_THINK must be off, calc or all")
+    think_tokens = int(os.getenv("AXIOM_THINK_TOKENS", "4096"))
+    think_seconds = float(os.getenv("AXIOM_THINK_SECONDS", "30"))
+    think_temperature = float(os.getenv("AXIOM_THINK_TEMP", "0.6"))
+    settings = {"manifest_path": manifest, "n_ctx": n_ctx, "n_gpu_layers": gpu_layers}
+    from src.inference.cuda_guard import load_cuda
+    model = load_cuda(LocalLLMAnswerer(verify_checksum=True, **settings))
     template = model.metadata["tokenizer.chat_template"]
     if (
         model.metadata["general.architecture"] != "qwen3"
@@ -61,6 +177,22 @@ def build_service(kb, manifest):
         stop_token_ids=[model.token_eos()],
     )
     model.chat_handler = fmt.to_chat_handler()
+    think_fmt = Jinja2ChatFormatter(
+        template=template,
+        eos_token="<|im_end|>",
+        bos_token="",
+        stop_token_ids=[model.token_eos()],
+    )
+    chat = ThinkingChat(
+        model,
+        CheckedChat(model, fmt, n_ctx),
+        think_fmt,
+        n_ctx,
+        think_mode,
+        think_tokens,
+        think_seconds,
+        think_temperature,
+    )
 
     def retrieve(question, top_k):
         rows = adapter.retrieve(question, top_k)
@@ -74,16 +206,24 @@ def build_service(kb, manifest):
         for row in records:
             pairs = validate_evidence_chunks(selected + [row])[0]
             text = "\n".join(f"[{key}] {value}" for key, value in pairs)
-            if len(model.tokenize(text.encode(), add_bos=False, special=True)) <= 1600:
+            if len(model.tokenize(text.encode(), add_bos=False, special=True)) <= evidence_tokens:
                 selected.append(row)
         return selected
 
     def answer_for(client):
-        return GroundedMCQAnswerer(
+        answerer = GroundedMCQAnswerer(
             llm_client=client, max_retries=1, allow_llm_prior_fallback=False, **settings
         ).answer
 
-    return V2Service(retrieve, answer_for, CheckedChat(model, fmt, settings["n_ctx"]), top_k=7)
+        def answer(question, evidence):
+            chat.select(question)
+            choices, diagnostics = answerer(question, evidence)
+            diagnostics["thinking"] = chat.last
+            return choices, diagnostics
+
+        return answer
+
+    return V2Service(retrieve, answer_for, chat, top_k=top_k)
 
 
 def run_batch(questions, factory, seconds=60, publish=None):
