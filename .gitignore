@@ -32,3 +32,11 @@ dist/
 *.ckpt
 *.onnx
 *.faiss
+
+*.zip
+*.tar
+*.tar.gz
+*.oci
+/kb/
+*.pdf
+*.docx

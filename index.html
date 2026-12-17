@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXIOM · Industrial RAG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1620;color:#f2f5f8;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:5vh 5vw}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:22px;border-bottom:1px solid #32414d}b{letter-spacing:.14em;font-size:21px}b:before{content:'▲';color:#51dfbf;margin-right:10px}
+small,footer,label{color:#adc0ce}h1{font-size:clamp(24px,4vw,38px);margin:30px 0 20px}section{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+textarea,article{border:1px solid #374b59;border-radius:16px;padding:20px;background:#112330;color:inherit;display:block;width:100%}textarea{margin:9px 0 16px;min-height:265px;resize:vertical;font:inherit}textarea:focus{outline:2px solid #58dbbc}textarea::placeholder{color:#8aa4b6}
+button{border:none;background:#58dfbe;color:#062920;font:bold 17px system-ui;border-radius:12px;padding:16px;width:100%;cursor:pointer}button:disabled{opacity:.6;cursor:wait}article{display:flex;flex-direction:column;min-width:0}output{font-weight:750;font-size:clamp(48px,6vw,78px);color:#68eccb;margin:auto 0;overflow-wrap:anywhere}p{margin:8px 0 18px}#src{font:13px/1.55 monospace;overflow-wrap:anywhere;max-height:132px;overflow:auto;margin-top:8px}footer{margin:24px 0;font-size:14px}#state[data-error=true]{color:#ffb792}
+@media(max-width:680px){section{grid-template-columns:1fr}textarea{min-height:175px}main{padding-top:20px}article{min-height:190px}}
+</style>
+<main><header><b>AXIOM</b><small>Industrial RAG · Qwen3-4B</small></header>
+<h1>Trả lời câu hỏi</h1><section>
+<form><label for="q">Dán nguyên văn từ hệ thống BTC</label>
+<textarea id="q" required spellcheck="false" placeholder="Câu hỏi: …&#10;Đáp án:&#10;A. …&#10;B. …&#10;C. …&#10;D. …"></textarea>
+<button>Phân tích câu hỏi</button></form>
+<article aria-live="polite"><small>ĐÁP ÁN</small><output>—</output><p id="state">Chờ câu hỏi</p><small>Nguồn bằng chứng</small><div id="src">—</div></article>
+</section><footer><span>Chỉ giành quyền khi đã có đáp án hợp lệ.</span><strong id="timer">0,0 s</strong></footer></main>
+<script>
+const el=s=>document.querySelector(s),q=el('#q'),btn=el('button'),a=el('output'),state=el('#state'),src=el('#src'),timer=el('#timer')
+const messages={INVALID_QUESTION:'Kiểm tra tiền tố và các phương án.',BUSY:'Hệ thống đang bận.',TIMEOUT:'Đã hết thời gian.',NO_EVIDENCE:'Không tìm thấy bằng chứng.',INVALID_CHOICE:'Đáp án không hợp lệ.',TOO_LONG:'Câu hỏi quá dài.'}
+function clear(){a.textContent=src.textContent='—';state.textContent='Chờ câu hỏi';state.dataset.error=false;timer.textContent='0,0 s'}
+q.oninput=clear
+el('form').onsubmit=async e=>{
+ e.preventDefault();if(btn.disabled)return
+ clear();btn.disabled=q.readOnly=true;state.textContent='Đang tìm bằng chứng và suy luận…'
+ const start=performance.now(),ctrl=new AbortController(),elapsed=()=>performance.now()-start
+ const tick=()=>timer.textContent=(elapsed()/1000).toFixed(1).replace('.',',')+' s'
+ const watch=setInterval(tick,100),stop=setTimeout(()=>ctrl.abort(),60000)
+ try{
+  const res=await fetch('/answer',{method:'POST',headers:{'X-Axiom':'1','Content-Type':'text/plain'},body:q.value,signal:ctrl.signal})
+  const row=await res.json()
+  if(!res.ok||row.status!=='OK'||!row.answer||!row.sources.length)throw Error(row.error)
+  if(elapsed()>=60000)throw Error('TIMEOUT')
+  a.textContent=row.answer;src.textContent=row.sources.join(' · ');state.textContent='Đã có kết quả'
+ }catch(err){state.dataset.error=true;state.textContent=messages[ctrl.signal.aborted||elapsed()>=60000?'TIMEOUT':err.message]||'Không có kết quả hợp lệ.'}
+ finally{clearTimeout(stop);clearInterval(watch);tick();btn.disabled=q.readOnly=false;q.focus();q.select()}
+}
+</script></html>

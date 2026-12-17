@@ -1,0 +1,16 @@
+services:
+  axiom:
+    image: "${AXIOM_IMAGE:?Set image with immutable version or digest}"
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${BTC_PORT:?Set assigned port}:8000"
+    networks:
+      default: {}
+      tunnel-net:
+        aliases:
+          - "${BTC_ALIAS:?Set assigned alias}"
+networks:
+  tunnel-net:
+    external: true
+    name: tunnel-net

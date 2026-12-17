@@ -1,0 +1,18 @@
+{
+  "tag": "docker.io/dinhhuy04/axiom-ai4industry-2026:cpu6-16b",
+  "digest": "sha256:cc8a4a378b163903fece38e03c2012be438b75fe71f743c5e3dd4965952341f8",
+  "config": "sha256:5b0f523803ff97638fcd491ed967fc444cef1c2698ea86ec205d6c9c1c162ca0",
+  "layers": 13,
+  "app_files": 38,
+  "source": 27,
+  "kb": 10,
+  "model": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "source_commit": "88a7436370ec537ebe7be921217209cd73df819c",
+  "platform": "linux/amd64",
+  "gpu_offload": false,
+  "port": 9006,
+  "container_port": 8000,
+  "alias": "axiom-ai4i-9006",
+  "network": "tunnel-net",
+  "btc_acceptance": "PENDING"
+}

@@ -1,28 +1,29 @@
-# Team AXIOM — AI4Industry 2026
+# AXIOM · AI4Industry 2026
 
-Hệ thống RAG offline cho câu hỏi tình huống công nghiệp, LLM ≤7B, đầu ra A/B/C/D. Đây là **scaffold tài liệu và thư mục**, chưa có code chạy hay kết quả benchmark được chứng minh.
+Bản triển khai trên main là **cpu6-16b**, chạy Qwen3-4B Q4_K_M với 6 luồng CPU. Image private chứa sẵn model và KB. Compose lấy đúng image theo digest. Không cần tự build hoặc tải model riêng.
 
-## Bắt đầu từ module của mình
+## Khởi động cho BTC
 
-| Thành viên | Module | Task |
-|---|---|---|
-| Huy | [Core Runtime](src/core/README.md) | AX-P0-01 / AX-P1-01 |
-| Bình | [Data & KB](src/data/README.md) | AX-P0-02 / AX-P1-02 |
-| Đăng | [Retrieval](src/retrieval/README.md) | AX-P0-03 / AX-P1-03 |
-| Hùng | [Inference](src/inference/README.md) | AX-P0-04 / AX-P1-04 |
-| Tùng | [Evaluation](src/evaluation/README.md) | AX-P0-05 / AX-P1-05 |
+Cần quyền đọc GitHub và pull Docker Hub riêng. Máy Linux amd64 phải có Docker Compose v2, mạng ngoài `tunnel-net`, cổng 9006 trống và runtime NVIDIA theo cấu hình BTC. Image dùng CPU nhưng Compose đặt trước một thiết bị NVIDIA. Mặc định GPU_ID là 0. Đặt biến này theo thiết bị BTC cấp nếu khác. Đăng nhập registry bằng tài khoản được phép trước khi chạy.
 
-Các thư mục dùng chung chưa gán owner chỉ có `.gitkeep` để Git lưu được thư mục rỗng. `data/`, `models/`, `benchmarks/` có README hỗ trợ owner tương ứng. Cấu hình package Python, CI, GitHub Issues và Matt Pocock chưa được thiết lập; các thư mục giữ chỗ không phải tính năng đã triển khai.
+```sh
+git clone --single-branch --branch main https://github.com/dinhhuy410/axiom-ai4industry-2026.git
+cd axiom-ai4industry-2026
+docker compose up -d --no-build
+docker compose ps
+curl -fsS http://127.0.0.1:9006/health
+```
 
-## Cách làm việc
+Truy cập giao diện tại http://127.0.0.1:9006/ trên máy chủ hoặc qua domain BTC. Trong mạng tunnel-net dùng `axiom-ai4i-9006:8000`. Xác minh một câu thật có đáp án và nguồn sau khởi động. Chặn kết nối Internet đi ra khi suy luận, giữ đường truy cập giao diện từ BTC. Không đưa mật khẩu hoặc token vào tệp triển khai.
 
-1. Xác nhận capacity, kỹ năng, tiến độ và deadline mới với Huy. Kịch bản cũ 20h/người P0+P1 chỉ để hoạch định, không phải giờ đã cam kết. Huy vẫn trực tiếp code/test (12/20h minh họa).
-2. Code theo branch của task, dùng fixture/stub để phát triển song song, mở PR; không push trực tiếp main theo quy ước đề xuất.
-3. Hai reviewer độc lập kiểm từng deliverable; owner sửa blocker. Cuối phase có 20 góp ý kỹ thuật giữa 5 người; cập nhật effort. Huy gửi packet thầy sau mỗi phase lớn; hiện PENDING theo tài liệu gần nhất, chưa xác minh phản hồi mới.
-4. Không commit secrets, model weights, private set, hay tài liệu chưa được phép phân phối. Chỉ dùng dữ liệu có nguồn và giấy phép hợp lệ.
+## Đối chiếu và khôi phục
 
-## Tài liệu nền
+- [Hướng dẫn triển khai](HUONG-DAN.md) có câu thử và cách dừng dịch vụ.
+- [Manifest](deployment/manifest.json) ghi tag, digest, cấu hình và mốc mã nguồn. [Inventory](app-sha256.json) chứa 27 checksum ứng dụng. Chạy `sha256sum -c SHA256SUMS.txt` trên bản clone sạch trước triển khai.
+- [Compose CPU dự phòng](compose.cpu.yaml) giống hệt [Compose mặc định](compose.yaml). Chỉ chạy một bản. Dùng `docker compose -f compose.cpu.yaml up -d` nếu cần khôi phục sau khi dừng bản khác.
+- [Giấy phép và nguồn phụ thuộc](licenses/README.md) đi kèm image. Không phân phối KB, mô hình, lịch sử kho mã hoặc image ngoài phạm vi được phép.
+- Các tài liệu kế hoạch cũ và cấu hình trong sprint-b/ dùng để truy vết. Chỉ triển khai từ Compose ở thư mục gốc. Bản GPU thử nghiệm chưa được dùng trên main.
 
-- [AGENTS.md](AGENTS.md) và [Handbook V2](TEAM_AXIOM_AI_HUY_LEAD_V2.md)
-- [Glossary](GLOSSARY.md) · [Blueprint v0.7](docs/AXIOM_PROJECT_BLUEPRINT_v0.7.md) · [Decision log v0.8](docs/AXIOM_DECISIONS_v0.8.md)
-- [Taskboard P0/P1](docs/AXIOM_P0_P1_TASKBOARD_2026-11-23.md) · [Kickoff](docs/AXIOM_P0_KICKOFF_2026-11-23.md) · [Mentor packet nháp](docs/AXIOM_P0_MENTOR_PACKET_DRAFT_2026-11-23.md)
+## Kiểm tra mã nguồn
+
+Trong môi trường Python 3.12 có các phụ thuộc tương ứng web-requirements.txt, chạy `python -m unittest discover -s tests -p "test_*.py" -v`. Các bài tích hợp cần dữ liệu riêng. Kết quả test cục bộ không xác nhận quyền truy cập hay nghiệm thu của BTC.

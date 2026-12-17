@@ -1,0 +1,10 @@
+{
+  "url": "https://files.pythonhosted.org/packages/8f/f7/ae8c53ec5b388b0f5c750ab6a20eb3a33546c91335a8067024f8e01e3524/llama_cpp_python-0.3.18.tar.gz",
+  "sha256": "56e060193a4b54fb19ad80f7067a688c259c0224ca027efdfc97ab8a91b2b43d",
+  "files": {
+    "llama_cpp_python-0.3.18/LICENSE.md": "c479fb11a66a85fed2004a17dd1b3e44a1858c564b167aecb20ff66cb422ed75",
+    "llama_cpp_python-0.3.18/vendor/llama.cpp/LICENSE": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "llama_cpp_python-0.3.18/vendor/llama.cpp/gguf-py/LICENSE": "ef78c7e6659e34c798194f0d344e807c722de70cbca1359ef54772661e11ca38",
+    "llama_cpp_python-0.3.18/vendor/llama.cpp/vendor/cpp-httplib/LICENSE": "4b45cbe16d7b71b89ae6127e26e0d90a029198ca5e958ad8e3d0b8bbed364d8b"
+  }
+}
