@@ -1,0 +1,26 @@
+services:
+  axiom:
+    image: "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:8c1a2120285119704dd7a57a18888df40d11f78ac3a994b74a367e36f22635ba"
+    platform: linux/amd64
+    container_name: axiom-ai4i-9006
+    restart: unless-stopped
+    init: true
+    shm_size: "2gb"
+    ports:
+      - "9006:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_ID:-0}"]
+              capabilities: [gpu]
+    networks:
+      default: {}
+      tunnel-net:
+        aliases:
+          - "axiom-ai4i-9006"
+networks:
+  tunnel-net:
+    external: true
+    name: tunnel-net

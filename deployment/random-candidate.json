@@ -3,8 +3,8 @@
   "base_commit": "677174c6edb349b7c547d25cea4a0f4ff219c51e",
   "base_image": "docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92",
   "tag": "dinhhuy04/axiom-ai4industry-2026:v2-gpu-random",
-  "registry_digest": null,
-  "config_id": null,
+  "registry_digest": "sha256:8c1a2120285119704dd7a57a18888df40d11f78ac3a994b74a367e36f22635ba",
+  "config_id": "sha256:e83f0f1345df56d9d222a0d69988de0c6b1470ade68cdd0a1e1e6f0484420a0f",
   "expected": {
     "model.json": "33c1abe6563bc4e29cd855b0153c4f88db958fcb4bf556d6d306c641f4ef7252",
     "web.py": "78a370ca04f802ff0ee6979f03bce48893ab1563c4ab2e8f154b81d829e10942",
@@ -45,5 +45,15 @@
     "kb/source_map.jsonl": "de2977e23272158222435ee9e16bb38eec41fdb3a9847a2abef6a9538dab3e5f",
     "model.gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
     "src/inference/cuda_guard.py": "7ab2304ed7c2524663292ccdfd6fcc2d3490daaf28031f24117caca95591763d"
-  }
+  },
+  "layers": 20,
+  "registry_verification": "USER_REPORTED_MATCH",
+  "changed_image_files_verified": [
+    "web.py",
+    "index.html"
+  ],
+  "full_inventory_reverified": false,
+  "btc_permission": "PENDING",
+  "nvidia_acceptance": "PENDING",
+  "source_commit": "51db5af260f96dd498c01dcec5fd16c09393a632"
 }

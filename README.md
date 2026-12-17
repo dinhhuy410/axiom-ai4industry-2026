@@ -1,5 +1,5 @@
 > [!WARNING]
-> Nhánh thử nghiệm Random Fallback. Chưa được BTC phê duyệt cập nhật, chưa build/push image mới. Không dùng để nộp hoặc thi khi chưa được phép. Compose và các manifest release GPU/CPU hiện tại vẫn trỏ về bản gốc đã bàn giao; xem [manifest ứng viên](deployment/random-candidate.json) để xác minh source mới. Chỉ build ứng viên bằng Dockerfile.random.
+> Nhánh thử nghiệm Random Fallback. Chưa được BTC phê duyệt cập nhật, image mới đã build/push và config ID khớp theo log của Huy. Không dùng để nộp hoặc thi khi chưa được phép. Compose và các manifest release GPU/CPU hiện tại vẫn trỏ về bản gốc đã bàn giao; xem [manifest ứng viên](deployment/random-candidate.json) để xác minh source mới. File [compose.random.yaml](compose.random.yaml) ghim image ứng viên đã push; chỉ chạy khi BTC cho phép. Không chạy cùng bản chính. Chưa xác minh lại toàn bộ inventory hoặc nghiệm thu NVIDIA. Nếu cần build lại ứng viên, chỉ dùng Dockerfile.random.
 >
 > Khi bật AXIOM_RANDOM_FALLBACK=1: chỉ random ở lượt suy luận cuối hoặc API không chỉ định think=0 khi thiếu bằng chứng, đánh dấu answer_origin=random_fallback, không gắn nguồn giả, giữ đáp án RAG lượt nhanh nếu có. Không random khi lỗi GPU, timeout, retrieval lỗi, output sai định dạng. Tắt flag để quay lại strict evidence. Multi-select chọn đều trong các tập không rỗng (chấm exact-match chưa được BTC xác nhận).
 
