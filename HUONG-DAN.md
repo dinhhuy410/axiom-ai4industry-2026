@@ -1,15 +1,21 @@
-# AXIOM · AI4Industry 2026 — GPU v2 Hotfix
+# Hướng dẫn triển khai và nghiệm thu — AXIOM
 
-**CONDITIONAL_GO — GPU build và registry đã xác minh; chờ BTC nghiệm thu NVIDIA thật.** `main` dùng GPU; CPU `cpu6-16b` được giữ nguyên ở `release/cpu6-16b`, `backup/main-cpu-0d3724f` và `compose.cpu.yaml`. Không chạy đồng thời hai bản.
+> Bản GPU chính đang ở trạng thái **CONDITIONAL_GO_PENDING_NVIDIA**. Chỉ thực hiện trên hạ tầng được BTC cấp phép. Không build lại, không sửa image, không chạy hai bản đồng thời.
 
-Qwen3-4B Q4_K_M (4B, Apache-2.0), BM25 RAG offline, llama-cpp-python 0.3.18 CUDA 12.6.3, hai lượt dùng chung ngân sách 60 giây. Model và KB không đổi. Không dùng LLM-prior guess. Bản GPU yêu cầu đúng một GPU được cấp và fail closed khi không xác minh offload.
+[← Tổng quan dự án](README.md)
 
-## BTC: pull-only
-Cần quyền đọc GitHub private, Docker Engine/Compose v2 Linux amd64, NVIDIA driver/Container Toolkit tương thích CUDA 12.6, GPU compute capability 8.0/8.6/8.9/9.0, mạng ngoài `tunnel-net` do BTC cấp, port 9006 trống. Đặt GPU_ID theo GPU được cấp (mặc định 0). Image chứa sẵn model/KB, không build lại. Giữ đường truy cập gateway và chặn Internet đi ra ở cả hai mạng khi suy luận.
+## 1. Điều kiện trước khi chạy
 
-```sh
-git clone --single-branch --branch main https://github.com/dinhhuy410/axiom-ai4industry-2026.git
-cd axiom-ai4industry-2026
+- Quyền đọc GitHub private; Linux amd64, Docker Engine và Compose v2.
+- NVIDIA driver / Container Toolkit tương thích CUDA 12.6; GPU compute capability 8.0/8.6/8.9/9.0.
+- BTC cấp mạng ngoài `tunnel-net`, GPU ID và gateway; port 9006 trống.
+- Giữ gateway truy cập UI, chặn Internet đi ra trên cả default network và tunnel-net khi suy luận. Không đưa token vào Compose hoặc log.
+
+## 2. Pull và khởi động GPU
+
+Tại bản clone sạch của `main`:
+
+```bash
 sha256sum -c SHA256SUMS.txt --quiet
 docker network inspect tunnel-net
 docker compose config -q
@@ -20,15 +26,56 @@ docker compose logs --tail=100 axiom
 curl -fsS http://127.0.0.1:9006/health
 ```
 
-Kiểm tra log `AXIOM_CUDA` xác nhận các lớp được offload, VRAM, và thử câu thật có nguồn bằng chứng qua giao diện. `/health` riêng không chứng minh suy luận. Chưa xác nhận accuracy, latency, recovery hoặc offline trên NVIDIA thật. Xem `deployment/manifest.json`, `gpu-manifest.json` và `app-sha256.json` để truy vết. Dockerfile.gpu chỉ để tái dựng bản ứng viên; BTC không cần chạy build. Không cài lại wheel CPU vào image CUDA.
+Đặt biến môi trường `GPU_ID` theo thiết bị BTC cấp trước khi chạy các lệnh Compose; mặc định 0. Không tự thay cấu hình phần cứng hoặc dùng toàn bộ GPU.
 
-## Rollback nếu GPU không đạt
-Chỉ thực hiện khi BTC cho phép trên hệ thống được cấp. Dùng cùng project, port và alias; dừng GPU trước khi chuyển CPU:
+**Image chính đã ghim:**
 
-```sh
+```text
+docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:5a65830d0d21f08b17c5f036941627bd805d3f1775cbfb12580d7c3910198b92
+```
+
+## 3. Checklist nghiệm thu trên máy BTC
+
+- [ ] Container chạy, UI mở qua domain BTC và endpoint health phản hồi.
+- [ ] Log `AXIOM_CUDA` xác nhận offload lớp model, ghi nhận VRAM và GPU được cấp.
+- [ ] Thử câu hỏi thật có bằng chứng; kiểm tra single, multi, true/false.
+- [ ] Ghi lại accuracy trên bộ câu có nhãn, latency, timeout, crash và tỷ lệ đúng hạn.
+- [ ] Kiểm chứng không có Internet đi ra khi suy luận, không gọi cloud AI.
+- [ ] Kiểm tra khôi phục và phương án CPU khi BTC cho phép.
+- [ ] Ghi xác nhận tiếp nhận và quyết định cuối cùng của BTC.
+
+Ví dụ câu tự tạo: “RS-485 sử dụng tín hiệu vi sai. Đúng hay sai?” Mong đợi Đúng và có bằng chứng từ KB. Không dùng câu này thay cho benchmark. Khi thiếu nguồn, BUSY hoặc TIMEOUT, không lấy kết quả lỗi làm đáp án. `/health` chỉ phản ánh tình trạng web, không thay thế kiểm thử suy luận.
+
+## 4. CPU dự phòng / rollback
+
+Chỉ chuyển khi BTC cho phép. Dừng GPU trước, giữ cùng project, cổng và alias:
+
+```bash
 docker compose down
 docker compose -f compose.cpu.yaml pull
 docker compose -f compose.cpu.yaml up -d --no-build --pull never
+docker compose -f compose.cpu.yaml ps
 ```
 
-CPU vẫn ghim digest gốc, không sửa model/KB. `licenses/` chứa notices và chỉ mục nguồn; hoàn tất đối chiếu nghĩa vụ phân phối binary theo giấy phép. Không đưa bộ câu hỏi nội bộ, KB, GGUF hoặc token lên GitHub. Tệp kế hoạch/sprint lịch sử không phải entrypoint triển khai.
+CPU dùng image gốc `cpu6-16b`, vẫn giữ yêu cầu đặt trước GPU của cấu hình BTC. Không sửa trọng số, model hay KB. Nếu cần khôi phục repository thay vì chỉ chuyển container, giữ nguyên lịch sử Git và sử dụng commit rollback được phép; không force-push.
+
+**Image CPU đã ghim:**
+
+```text
+docker.io/dinhhuy04/axiom-ai4industry-2026@sha256:cc8a4a378b163903fece38e03c2012be438b75fe71f743c5e3dd4965952341f8
+```
+
+## 5. Hồ sơ release
+
+| Tệp | Mục đích |
+|---|---|
+| [compose.yaml](compose.yaml) | Entry point GPU |
+| [compose.cpu.yaml](compose.cpu.yaml) | CPU fallback |
+| [deployment/manifest.json](deployment/manifest.json) | Digest, config ID và trạng thái GPU |
+| [deployment/manifest.cpu.json](deployment/manifest.cpu.json) | Manifest CPU |
+| [deployment/gpu-image-inventory.json](deployment/gpu-image-inventory.json) | Inventory app / KB / model |
+| [app-sha256.json](app-sha256.json) | Hash source ứng dụng |
+| [SHA256SUMS.txt](SHA256SUMS.txt) | Checksum repo |
+| [licenses/](licenses/) | Notices và nguồn giấy phép |
+
+Không cài wheel CPU vào image CUDA. Cần hoàn tất đối chiếu nghĩa vụ giấy phép phân phối binary. Chưa nghiệm thu NVIDIA, accuracy, latency, recovery, offline trên máy BTC.
